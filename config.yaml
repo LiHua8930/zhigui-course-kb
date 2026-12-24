@@ -1,0 +1,47 @@
+# 课程知识库溯源问答与前置知识导航系统 —— 主配置
+# 环境变量（.env）会覆盖此处同名项；环境变量前缀为 CKB_。
+
+app:
+  title: "课程知识库溯源问答与前置知识导航系统"
+  host: "127.0.0.1"
+  port: 8000
+
+paths:
+  data_dir: "data"          # 相对项目根目录
+  seed_dir: "data/seed"
+  db_file: "data/app.db"
+
+llm:
+  provider: "auto"          # auto | openai | extractive
+  base_url: "https://api.deepseek.com/v1"
+  api_key: ""
+  model: "deepseek-chat"
+  temperature: 0.2
+  max_tokens: 1024
+  timeout: 60
+
+embedding:
+  provider: "auto"          # auto | openai | hash
+  base_url: "https://api.siliconflow.cn/v1"
+  api_key: ""
+  model: "BAAI/bge-m3"
+  dim: 512                  # 仅 hash provider 使用
+  batch_size: 32
+
+retrieval:
+  vector_top_k: 20          # 向量召回条数
+  keyword_top_k: 20         # 关键词(BM25)召回条数
+  final_top_n: 6            # 融合后保留的高质量段落数
+  rrf_k: 60                 # RRF 融合常数
+  rerank: false             # 是否启用交叉重排（需配置重排服务）
+  rerank_base_url: ""
+  rerank_model: ""
+
+qa:
+  max_context_paragraphs: 6
+  max_citations: 5
+  max_prerequisite_cards: 4
+  min_citation_score: 0.15
+
+eval:
+  latency_sample: 30        # 耗时指标采样次数
