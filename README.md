@@ -1,0 +1,295 @@
+# 知轨 · 通用课程知识库（前置知识导航与溯源问答）
+
+一个**通用**课程知识库平台：导入任意课程的教材资料，自动解析成章节/页面/段落，构建知识点及其前置依赖关系，并提供**教材检索、溯源问答、引用原文定位、前置知识推荐、知识依赖图、学习路径推荐**。
+
+> 高中物理只是内置的示例课程（用于功能验证），你可以用它建立任何课程：高等数学、数据结构、计算机网络……
+
+---
+
+## 一、功能一览
+
+| 模块 | 说明 |
+| --- | --- |
+| 多课程管理 | 新建课程，课程之间数据完全隔离 |
+| 资料导入 | 支持 `PDF` / `PPTX` / `TXT` / `Markdown` |
+| 教材解析 | 自动切分章节、页面、段落，识别公式段落 |
+| 知识点管理 | 增删知识点，与教材段落建立多对多映射 |
+| 依赖关系 | 维护「A 是 B 的前置知识」有向图，自动检测环、拓扑排序 |
+| 混合检索 | BM25 关键词召回 + 向量相似度召回，RRF 融合排序 |
+| 溯源问答 | 回答附带引用编号，可点击跳转到教材原文位置 |
+| 前置导航 | 回答时自动给出该问题涉及知识点的前置知识卡片 |
+| 学习路径 | 结合掌握情况生成个性化学习顺序 |
+| 效果评测 | 引用定位准确率、可解析率、前置识别质量、P95 耗时 |
+
+**离线可用**：不配置任何 API Key 也能完整运行（问答使用抽取式回答 + 字符 n-gram 哈希向量），不依赖显卡。
+
+---
+
+## 二、环境要求
+
+- Python **3.10 ~ 3.12**（推荐 3.12）
+- 无需数据库服务，数据存放在本地 `SQLite` 文件
+- 可选：Docker（用于容器化部署）
+
+---
+
+## 三、快速开始（本地）
+
+### 1. 拉取项目
+
+```bash
+git clone https://github.com/LiHua8930/zhigui-course-kb.git
+cd zhigui-course-kb
+```
+
+国内网络访问 GitHub 较慢时，可改用 Gitee：
+
+```bash
+git clone https://gitee.com/LiHua8930/zhigui-course-kb.git
+cd zhigui-course-kb
+```
+
+### 2. 创建虚拟环境并安装依赖
+
+**Windows（PowerShell）**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -U pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+./.venv/bin/pip install -U pip
+./.venv/bin/pip install -r requirements.txt
+```
+
+> 安装慢可用国内镜像：
+> `-i https://pypi.tuna.tsinghua.edu.cn/simple`
+
+### 3. 启动服务
+
+```bash
+# Windows
+.\.venv\Scripts\python.exe run.py serve
+
+# macOS / Linux
+./.venv/bin/python run.py serve
+```
+
+浏览器打开 **http://127.0.0.1:8000** 即可看到界面。
+
+首次启动会自动完成数据库初始化和示例课程装载（高中物理：知识点 + 前置依赖 + 示例教材）。
+
+指定端口或允许局域网访问：
+
+```bash
+python run.py serve --host 0.0.0.0 --port 8018 --reload
+```
+
+### 4. 创建你自己的课程
+
+1. 打开首页 → **新建课程**（例如「数据结构」）。
+2. 进入该课程 → **资料管理** → 上传教材文件。
+3. 系统自动解析落库并建立检索索引。
+4. 在 **知识点** 中补充/修改知识点，维护前置依赖。
+5. 到 **问答** 中提问，查看引用原文、前置知识与学习路径。
+
+---
+
+## 四、命令行用法
+
+`run.py` 提供四个子命令：
+
+```bash
+python run.py serve                # 启动 Web 服务
+python run.py seed [--force]       # 装载种子数据（--force 可强制重新导入教材）
+python run.py import <文件或目录>   # 导入资料，支持 pdf/pptx/txt/md
+python run.py eval [--limit N]     # 运行效果评测并输出报告
+```
+
+导入示例：
+
+```bash
+python run.py import ./我的教材/数据结构.pdf
+python run.py import ./我的教材/
+```
+
+评测报告输出到 `data/eval_report.json`。
+
+---
+
+## 五、运行测试
+
+```bash
+# Windows
+.\.venv\Scripts\python.exe -m pytest -q
+
+# macOS / Linux
+./.venv/bin/python -m pytest -q
+```
+
+---
+
+## 六、接入大模型（可选）
+
+**默认零配置即可运行**。若想获得更自然的生成式回答与更强的语义检索，可配置 API Key。
+
+复制配置模板：
+
+```bash
+cp .env.example .env      # Windows: copy .env.example .env
+```
+
+按需填写 `.env`（环境变量前缀统一为 `CKB_`）：
+
+```ini
+# 问答生成：auto | openai | extractive
+CKB_LLM_PROVIDER=auto
+CKB_LLM_BASE_URL=https://api.deepseek.com/v1
+CKB_LLM_API_KEY=你的Key
+CKB_LLM_MODEL=deepseek-chat
+
+# 向量化：auto | openai | hash
+CKB_EMBED_PROVIDER=auto
+CKB_EMBED_BASE_URL=https://api.siliconflow.cn/v1
+CKB_EMBED_API_KEY=你的Key
+CKB_EMBED_MODEL=BAAI/bge-m3
+```
+
+- `auto`：填了 Key 就走线上接口，没填自动回退到离线方案。
+- `hash` / `extractive`：强制完全离线，不需要任何 Key。
+- `CKB_LLM_BASE_URL` 也可指向本地模型服务（Ollama / vLLM / llama.cpp 的 OpenAI 兼容接口）。
+
+配置优先级：**环境变量 > `config.yaml` > 内置默认值**。
+
+---
+
+## 七、Docker 部署
+
+```bash
+docker build -t zhigui .
+docker run -d --name zhigui -p 8018:8018 -v zhigui-data:/srv/zhigui/data zhigui
+```
+
+访问 http://127.0.0.1:8018 即可。数据通过 `zhigui-data` 卷持久化。
+
+需要 HTTPS + 登录保护 + 自定义域名时，使用 `compose.yaml`（内含 Caddy 反向代理）：
+
+```bash
+# 生成登录密码哈希
+docker run --rm caddy:2-alpine caddy hash-password --plaintext '你的密码'
+
+# 设置环境变量后启动
+export SITE=你的域名
+export LOGIN_HASH='上一步输出的哈希'
+docker compose up -d
+```
+
+---
+
+## 八、部署到 Linux 云服务器
+
+项目自带一键脚本 `install-ubuntu.sh`（适用于 Ubuntu，已在 Ubuntu 24.04 验证）：
+
+```bash
+# 1. 把项目上传到服务器后，进入项目目录
+cd /home/admin/zhigui
+
+# 2. 执行安装（需要 sudo）
+sudo bash install-ubuntu.sh
+```
+
+脚本会自动完成：
+
+- 安装 Python 虚拟环境并把依赖装到 `/opt/zhigui`；
+- 创建独立系统用户 `zhigui` 运行服务；
+- 数据库与上传资料持久化到 `/var/lib/zhigui`；
+- 注册 systemd 服务 `zhigui.service`（**开机自启 + 异常自动重启**）；
+- 健康检查通过后输出 `ZHIGUI_OK (local only)`。
+
+常用运维命令：
+
+```bash
+systemctl status zhigui        # 查看状态
+systemctl restart zhigui       # 重启服务
+journalctl -u zhigui -n 50     # 查看日志
+curl http://127.0.0.1:8018/api/health
+```
+
+> 脚本默认只监听 `127.0.0.1:8018`，不会直接暴露到公网。需要手机/外网访问时，建议在服务器上再配置 Caddy/Nginx 反向代理并开启 HTTPS 与登录认证，或在云服务器安全组放行端口后自行加访问控制。
+
+---
+
+## 九、目录结构
+
+```
+.
+├── app/                 # 后端
+│   ├── api/routes.py    # HTTP 接口（/api/*）
+│   ├── main.py          # FastAPI 应用入口（多课程中间件）
+│   ├── config.py        # 配置加载（环境变量 > yaml > 默认）
+│   ├── database.py      # SQLite 访问与建表
+│   ├── ingest/          # 资料解析与导入（pdf/pptx/txt/md）
+│   ├── knowledge/       # 知识点、依赖图算法、映射
+│   ├── retrieval/       # BM25 + 向量检索 + RRF 融合
+│   ├── qa/              # 回答生成、引用校验、前置卡片
+│   ├── learning/        # 学习路径与掌握度
+│   └── evaluation/      # 评测指标
+├── web/                 # 前端（原生 HTML/CSS/JS）
+├── data/seed/           # 示例课程数据（知识点/依赖/教材/测试题）
+├── scripts/             # 辅助脚本（教材生成、移动版构建等）
+├── tests/               # 自动化测试
+├── run.py               # 命令行入口
+├── install-ubuntu.sh    # Ubuntu 一键部署脚本
+├── Dockerfile / compose.yaml / Caddyfile
+├── config.yaml          # 主配置
+└── .env.example         # 环境变量模板
+```
+
+---
+
+## 十、主要接口
+
+前缀均为 `/api`，多课程通过请求头 `X-Course-Id` 指定课程（默认 `physics`）。
+
+| 接口 | 说明 |
+| --- | --- |
+| `GET /api/health` | 健康检查 |
+| `GET /api/stats` | 知识库规模统计 |
+| `GET/POST /api/courses` | 课程列表 / 新建课程 |
+| `POST /api/documents/upload` | 上传并解析教材 |
+| `GET /api/documents` | 资料列表 |
+| `GET/POST/DELETE /api/knowledge-points` | 知识点管理 |
+| `POST/DELETE /api/mappings` | 知识点与段落映射 |
+| `GET/POST/DELETE /api/dependencies` | 前置依赖管理 |
+| `GET /api/graph` | 知识依赖图数据 |
+| `POST /api/qa/ask` | 溯源问答 |
+| `GET /api/learning-path` | 生成学习路径 |
+| `POST/DELETE /api/mastery` | 掌握度标记 |
+| `POST /api/evaluate` | 运行评测 |
+| `POST /api/experiment/compare` | 对照实验对比 |
+
+完整交互式文档：启动服务后访问 **http://127.0.0.1:8000/docs**。
+
+---
+
+## 十一、常见问题
+
+**Q：启动后页面提示「课程不存在」？**
+切换课程时请重新选择课程，或把请求头 `X-Course-Id` 设为你已创建的课程 ID。
+
+**Q：没有 API Key 能用吗？**
+可以。默认走离线方案，功能完整，只是回答形式为抽取式而非生成式。
+
+**Q：上传的教材和数据库存在哪？**
+本地运行时在 `data/`（`data/app.db` 为数据库）；用 `install-ubuntu.sh` 部署时在 `/var/lib/zhigui`。备份时复制该目录即可。
+
+**Q：端口被占用怎么办？**
+换端口启动：`python run.py serve --port 8019`。
+
+**Q：如何备份数据？**
+备份 `data/` 目录（或服务器上的 `/var/lib/zhigui`）即可，恢复时放回原位置再重启服务。
