@@ -290,47 +290,8 @@ async function showPoint(id) {
 // 依赖图：左侧为直接前置，右侧为直接后续。
 let focusId;
 async function graphPage() {
-  const [points, graph, edges] = await Promise.all([allPoints(), api('graph'), api('dependencies')]);
+  const [points, graph, edges, mastery] = await graphSnapshot();
   if (!points.length) return panel('请先添加知识点。');
-  const byId = new Map(points.map(p => [p.id, p]));
-  const focus = picker(points, focusId || graph.nodes.sort((a,b) => b.criticality - a.criticality)[0]?.id);
-  const map = el('div', 'map');
-  const related = stack();
-  function draw() {
-    focusId = focus.value;
-    const incoming = edges.filter(e => e.to_kp === focusId);
-    const outgoing = edges.filter(e => e.from_kp === focusId);
-    const height = 80 * Math.max(1, incoming.length, outgoing.length);
-    const chart = el('div', 'diagram');
-    chart.style.width = '680px';
-    chart.style.height = `${height}px`;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', '680');
-    svg.setAttribute('height', height);
-    chart.append(svg);
-    function node(id, x, y) {
-      const b = button(byId.get(id)?.name || id, () => {
-        if (id === focusId) return showPoint(id);
-        focus.value = id;
-        draw();
-      }, id === focusId ? 'primary' : '');
-      b.style.left = `${x}px`;
-      b.style.top = `${y - 28}px`;
-      chart.append(b);
-    }
-    node(focusId, 252, height / 2);
-    for (const group of [incoming, outgoing]) group.forEach((e, i) => {
-      const left = group === incoming, y = height / 2 + (i - (group.length - 1) / 2) * 80;
-      node(left ? e.from_kp : e.to_kp, left ? 12 : 492, y);
-      const line = document.createElementNS(svg.namespaceURI, 'line');
-      const coords = left ? [188, y, 252, height / 2] : [428, height / 2, 492, y];
-      ['x1','y1','x2','y2'].forEach((attr, j) => line.setAttribute(attr, coords[j]));
-      line.setAttribute('stroke', '#62a696');
-      svg.append(line);
-    });
-    map.replaceChildren(chart);
-    related.replaceChildren(...[...incoming, ...outgoing].map(e => edgeRow(e)));
-  }
   const from = picker(points, null, '请选择前置知识'), to = picker(points, null, '请选择后续知识');
   const strength = number(2, 1, 5), note = field();
   const editor = form('保存依赖', async () => {
@@ -352,13 +313,8 @@ async function graphPage() {
       route();
     }, 'danger'));
   }
-  focus.onchange = draw;
-  draw();
-  const v = graph.validation;
-  return stack(heading('依赖图'), panel(row(label('中心知识点', focus), `${v.node_count} 个关联节点 · ${v.edge_count} 条依赖`),
-    v.valid ? hint('校验通过，无循环依赖') : el('div', 'error', `发现 ${v.cycle_count} 个环：${v.cycles.map(c => c.join(' → ')).join('；')}`),
-    '前置 → 当前 → 后续。点击两侧切换中心，点击中心查看详情。', map, related),
-    panel(heading('新增或更新依赖'), editor), panel(fold('全部依赖', ...edges.map(edgeRow))));
+  const view = dependencyView(points, graph, edges, mastery, edgeRow);
+  return stack(view.panel, panel(heading('新增或更新依赖'), editor), panel(view.list));
 }
 
 // 资料与标注
@@ -458,7 +414,10 @@ function route() {
     else link.removeAttribute('aria-current');
   }
   if (page) load($('#view'), page);
-  else stats();
+  else {
+    $('#view').replaceChildren();
+    stats();
+  }
   window.scrollTo(0, 0);
 }
 
