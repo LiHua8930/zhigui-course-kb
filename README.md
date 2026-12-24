@@ -6,6 +6,20 @@
 
 ---
 
+## 直接下载安装包
+
+在 [Releases](https://github.com/LiHua8930/zhigui-course-kb/releases) 页面可直接下载：
+
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows | `ZhiGui-<版本>-win-x64.exe` | 单文件绿色版，双击即用并自动打开浏览器 |
+| Android | `zhigui-<版本>-android.apk` | 默认离线内置版；点右上角「服务器」可切换为联网完整版 |
+
+> Windows 版数据保存在 `%LOCALAPPDATA%\ZhiGui`，首次启动自动装载内置示例课程。
+> APK 为自签名，需在系统设置中允许「安装未知来源应用」后再安装。
+
+---
+
 ## 一、功能一览
 
 | 模块 | 说明 |
