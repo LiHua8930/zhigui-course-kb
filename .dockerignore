@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/**/*.py
+!web/
+!web/*.html
+!web/*.js
+!web/*.css
+!data/seed/*.json
+!data/seed/*.md

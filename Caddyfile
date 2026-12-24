@@ -1,0 +1,8 @@
+{$SITE} {
+    basic_auth {
+        study {$LOGIN_HASH}
+    }
+    reverse_proxy api:8018 {
+        header_up -Authorization
+    }
+}

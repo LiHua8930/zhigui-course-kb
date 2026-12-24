@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env*
+!.env.example
+*.db*
+data/*
+!data/seed/
+dist/
+.edgeone/
+node_modules/
+*.log

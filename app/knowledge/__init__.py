@@ -1,0 +1,41 @@
+"""知识层：知识点、依赖图与映射。"""
+from .graph import DependencyGraph, build_graph_from_edges
+from .service import (
+    bulk_upsert_dependencies,
+    bulk_upsert_knowledge_points,
+    delete_dependency,
+    delete_knowledge_point,
+    delete_mapping,
+    get_knowledge_point,
+    get_mappings,
+    graph_payload,
+    list_dependencies,
+    list_knowledge_points,
+    load_graph,
+    suggest_mappings,
+    upsert_dependency,
+    upsert_knowledge_point,
+    upsert_mapping,
+    validate_graph,
+)
+
+__all__ = [
+    "DependencyGraph",
+    "build_graph_from_edges",
+    "bulk_upsert_dependencies",
+    "bulk_upsert_knowledge_points",
+    "delete_dependency",
+    "delete_knowledge_point",
+    "delete_mapping",
+    "get_knowledge_point",
+    "get_mappings",
+    "graph_payload",
+    "list_dependencies",
+    "list_knowledge_points",
+    "load_graph",
+    "suggest_mappings",
+    "upsert_dependency",
+    "upsert_knowledge_point",
+    "upsert_mapping",
+    "validate_graph",
+]

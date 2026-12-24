@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - courses:/srv/zhigui/data
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8018/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      SITE: ${SITE:?请设置指向服务器的域名}
+      LOGIN_HASH: ${LOGIN_HASH:?请设置 Caddy 登录密码哈希}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  courses: {}
+  certificates: {}

@@ -1,0 +1,1580 @@
+[
+  {
+    "id": "Q001",
+    "question": "研究列车从北京到上海的运行时间和整车通过短隧道的时间，哪一种可以把列车视为质点？",
+    "answer": "前者通常可以；后者要计入车长，不能忽略列车尺寸。",
+    "knowledge_points": [
+      "KP-B1-001"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-001",
+        "doc_name": "physics_b1",
+        "page_no": 1,
+        "paragraph_id": "DOC-96F4C2EB-P00003",
+        "char_start": 48,
+        "char_end": 105,
+        "text": "质点：用来代替物体的有质量的点，是一种理想化的物理模型。当物体的大小和形状对研究问题影响很小时，可把物体看作质点。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-004"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q002",
+    "question": "乘客坐在行驶的列车上，为什么说他既静止又运动并不矛盾？请指出各自的参考系。",
+    "answer": "相对车厢静止，相对地面运动，两种描述选用的参考系不同。",
+    "knowledge_points": [
+      "KP-B1-002"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-002",
+        "doc_name": "physics_b1",
+        "page_no": 2,
+        "paragraph_id": "DOC-96F4C2EB-P00004",
+        "char_start": 20,
+        "char_end": 73,
+        "text": "参考系：为描述物体运动而选作参照的物体。描述运动必须先选定参考系，同一运动在不同参考系中描述结果可能不同。"
+      }
+    ],
+    "prerequisites": [],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q003",
+    "question": "比赛记录中的“第3秒末”和“第3秒内”分别是时刻还是时间间隔？",
+    "answer": "第3秒末是t=3 s的时刻；第3秒内是从2 s到3 s的时间间隔。",
+    "knowledge_points": [
+      "KP-B1-007"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-007",
+        "doc_name": "physics_b1",
+        "page_no": 4,
+        "paragraph_id": "DOC-96F4C2EB-P00010",
+        "char_start": 20,
+        "char_end": 81,
+        "text": "时刻和时间间隔：时刻是时间轴上的点，时间间隔是两时刻之间的线段。时刻对应位置或瞬时状态，时间间隔对应一段过程，单位都是秒。"
+      }
+    ],
+    "prerequisites": [],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q004",
+    "question": "向东走80米再向西走30米，路程和位移各是多少？",
+    "answer": "路程为110米，位移为向东50米。",
+    "knowledge_points": [
+      "KP-B1-008",
+      "KP-B1-009"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-008",
+        "doc_name": "physics_b1",
+        "page_no": 4,
+        "paragraph_id": "DOC-96F4C2EB-P00011",
+        "char_start": 103,
+        "char_end": 162,
+        "text": "位移：由初位置指向末位置的有向线段，表示位置的变化。位移是矢量，大小等于初末位置间的直线距离，方向由初位置指向末位置。"
+      },
+      {
+        "kp_id": "KP-B1-009",
+        "doc_name": "physics_b1",
+        "page_no": 4,
+        "paragraph_id": "DOC-96F4C2EB-P00012",
+        "char_start": 184,
+        "char_end": 225,
+        "text": "路程：物体实际运动轨迹的长度。路程是标量，只有大小没有方向，一般不小于位移的大小。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-003",
+      "KP-B1-006",
+      "KP-B1-010"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q005",
+    "question": "一段直线形的x-t图像从(0 s, 6 m)降到(3 s, 0 m)，物体的速度是多少？",
+    "answer": "斜率为(0−6)/3=−2 m/s，沿负方向匀速运动。",
+    "knowledge_points": [
+      "KP-B1-011"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-011",
+        "doc_name": "physics_b1",
+        "page_no": 5,
+        "paragraph_id": "DOC-96F4C2EB-P00014",
+        "char_start": 102,
+        "char_end": 165,
+        "text": "位移—时间图像：以时间为横轴、位移为纵轴的图像，简称x-t图像。x-t图像描述位移随时间的变化，图线斜率表示速度的大小和方向。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-007",
+      "KP-B1-008"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q006",
+    "question": "运动员用50秒跑完400米环形跑道一圈，平均速度和平均速率为什么不同？",
+    "answer": "回到起点，位移为零，平均速度为零；路程为400米，平均速率为8 m/s。",
+    "knowledge_points": [
+      "KP-B1-013",
+      "KP-B1-016"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-013",
+        "doc_name": "physics_b1",
+        "page_no": 6,
+        "paragraph_id": "DOC-96F4C2EB-P00018",
+        "char_start": 103,
+        "char_end": 158,
+        "text": "平均速度：某段时间内的位移与所用时间的比值。平均速度是矢量，粗略描述这段过程中运动的平均快慢，方向由位移决定。"
+      },
+      {
+        "kp_id": "KP-B1-016",
+        "doc_name": "physics_b1",
+        "page_no": 8,
+        "paragraph_id": "DOC-96F4C2EB-P00022",
+        "char_start": 20,
+        "char_end": 59,
+        "text": "平均速率：路程与所用时间的比值。平均速率是标量，一般大于或等于平均速度的大小。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-009",
+      "KP-B1-012"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q007",
+    "question": "取向右为正，球在0.1秒内从向右6 m/s变为向左4 m/s，速度变化量和平均加速度是多少？",
+    "answer": "速度变化量为−4−6=−10 m/s，平均加速度为−100 m/s²。",
+    "knowledge_points": [
+      "KP-B1-018",
+      "KP-B1-019"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-018",
+        "doc_name": "physics_b1",
+        "page_no": 9,
+        "paragraph_id": "DOC-96F4C2EB-P00025",
+        "char_start": 20,
+        "char_end": 62,
+        "text": "速度变化量：末速度与初速度的矢量差。速度变化量Δv是矢量，其方向决定了加速度的方向。"
+      },
+      {
+        "kp_id": "KP-B1-019",
+        "doc_name": "physics_b1",
+        "page_no": 9,
+        "paragraph_id": "DOC-96F4C2EB-P00027",
+        "char_start": 97,
+        "char_end": 148,
+        "text": "加速度：速度变化量与发生这一变化所用时间的比值。加速度是矢量，描述速度变化的快慢，单位是米每二次方秒。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-012"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q008",
+    "question": "竖直上抛的小球在最高点瞬时速度为零，能据此判断加速度也为零吗？忽略空气阻力。",
+    "answer": "不能。此时速度为零，但仍有竖直向下的重力加速度。",
+    "knowledge_points": [
+      "KP-B1-021"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-021",
+        "doc_name": "physics_b1",
+        "page_no": 10,
+        "paragraph_id": "DOC-96F4C2EB-P00030",
+        "char_start": 111,
+        "char_end": 171,
+        "text": "加速度与速度的关系：加速度与速度的大小、方向没有直接的决定关系。速度很大时加速度可以很小，速度为零时加速度也可以不为零。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-014",
+      "KP-B1-020"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q009",
+    "question": "50 Hz打点计时器纸带上从第一个点到第六个点经历了多久？",
+    "answer": "五个时间间隔，每个0.02 s，共0.10 s。",
+    "knowledge_points": [
+      "KP-B1-023"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-023",
+        "doc_name": "physics_b1",
+        "page_no": 12,
+        "paragraph_id": "DOC-96F4C2EB-P00035",
+        "char_start": 46,
+        "char_end": 125,
+        "text": "打点计时器：利用交流电源在纸带上打出点迹来记录时间与位移的计时仪器。电磁打点计时器用低压交流电，电火花计时器用220V交流电，50Hz时每0.02s打一个点。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-007"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q010",
+    "question": "纸带上连续三个计数点A、B、C相隔时间均为0.1 s，AB为3 cm，BC为5 cm，怎样估算B点瞬时速度大小？",
+    "answer": "取AC段平均速度大小，(0.03+0.05)/0.2=0.4 m/s。",
+    "knowledge_points": [
+      "KP-B1-025"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-025",
+        "doc_name": "physics_b1",
+        "page_no": 13,
+        "paragraph_id": "DOC-96F4C2EB-P00037",
+        "char_start": 20,
+        "char_end": 85,
+        "text": "用纸带求瞬时速度：用某点相邻两点间的平均速度近似该点的瞬时速度。纸带点迹越密说明速度越小，常用包含该点的短段平均速度代替瞬时速度。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-014",
+      "KP-B1-024"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q011",
+    "question": "小车实验的v-t拟合直线经过(1 s, 2 m/s)和(4 s, 8 m/s)，如何用图像法求加速度？",
+    "answer": "取拟合直线斜率，a=(8−2)/(4−1)=2 m/s²。",
+    "knowledge_points": [
+      "KP-B1-026"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-026",
+        "doc_name": "physics_b1",
+        "page_no": 13,
+        "paragraph_id": "DOC-96F4C2EB-P00039",
+        "char_start": 129,
+        "char_end": 188,
+        "text": "图像法求加速度：用各点速度作v-t图像，图线斜率即加速度。将各点速度描在v-t图上并用直线拟合，图线的斜率表示加速度。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-022",
+      "KP-B1-025"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q012",
+    "question": "滑块初速度为3 m/s，沿初速度方向以2 m/s²匀加速直线运动，5秒末速度多大？",
+    "answer": "由v=v₀+at得13 m/s。",
+    "knowledge_points": [
+      "KP-B1-029"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-029",
+        "doc_name": "physics_b1",
+        "page_no": 15,
+        "paragraph_id": "DOC-96F4C2EB-P00044",
+        "char_start": 104,
+        "char_end": 167,
+        "text": "速度与时间的关系式：匀变速直线运动的速度公式v=v0+at。式中v0为初速度，a为加速度，t为时间，各量都是矢量需注意正负号。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-028"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q013",
+    "question": "小车沿直线以4 m/s起步，同向加速度恒为3 m/s²，前2秒的位移多大？",
+    "answer": "x=4×2+3×2²/2=14 m。",
+    "knowledge_points": [
+      "KP-B1-033"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-033",
+        "doc_name": "physics_b1",
+        "page_no": 17,
+        "paragraph_id": "DOC-96F4C2EB-P00050",
+        "char_start": 45,
+        "char_end": 111,
+        "text": "位移与时间的关系式：匀变速直线运动的位移公式x=v0t+1/2at²。位移等于初速度与时间的乘积加上二分之一加速度与时间平方的乘积。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-028"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q014",
+    "question": "汽车以20 m/s行驶后沿直线匀减速刹停，减速度大小为5 m/s²，不知道时间怎样求刹车距离？",
+    "answer": "取前进方向为正，0−20²=2×(−5)x，得x=40 m。",
+    "knowledge_points": [
+      "KP-B1-035"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-035",
+        "doc_name": "physics_b1",
+        "page_no": 18,
+        "paragraph_id": "DOC-96F4C2EB-P00053",
+        "char_start": 107,
+        "char_end": 172,
+        "text": "速度与位移的关系式：不含时间的位移速度关系式v²-v0²=2ax。适用于匀变速直线运动，已知初末速度和位移而不知时间时使用很方便。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-029",
+      "KP-B1-033"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q015",
+    "question": "从静止开始匀加速直线运动的物体在第1秒内走2米，第3秒内走多少米？",
+    "answer": "连续相等时间内位移比为1:3:5，第3秒内走10米。",
+    "knowledge_points": [
+      "KP-B1-037"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-037",
+        "doc_name": "physics_b1",
+        "page_no": 19,
+        "paragraph_id": "DOC-96F4C2EB-P00057",
+        "char_start": 148,
+        "char_end": 221,
+        "text": "初速度为零的匀加速直线运动的比例关系：初速度为零时位移、速度等满足特定的比例关系。相邻相等时间内的位移之比为1:3:5:…，速度之比等于时间之比。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-031",
+      "KP-B1-033"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q016",
+    "question": "石子从45米高处自由落体，取g=10 m/s²，落地需要多久，落地前瞬间速率多大？",
+    "answer": "由45=5t²得t=3 s，速率gt=30 m/s。",
+    "knowledge_points": [
+      "KP-B1-041"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-041",
+        "doc_name": "physics_b1",
+        "page_no": 22,
+        "paragraph_id": "DOC-96F4C2EB-P00064",
+        "char_start": 20,
+        "char_end": 82,
+        "text": "自由落体运动的规律：自由落体满足v=gt和h=1/2gt²。由匀变速运动公式取v0=0、a=g即得自由落体的速度与位移规律。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-029",
+      "KP-B1-033",
+      "KP-B1-040"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q017",
+    "question": "质量均匀的细圆环重心在哪里？这能说明重心一定在材料内部吗？",
+    "answer": "在圆心处。圆心没有材料，说明重心不一定在材料内部。",
+    "knowledge_points": [
+      "KP-B1-045"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-045",
+        "doc_name": "physics_b1",
+        "page_no": 24,
+        "paragraph_id": "DOC-96F4C2EB-P00072",
+        "char_start": 96,
+        "char_end": 140,
+        "text": "重心：重力的等效作用点。形状规则、质量分布均匀的物体重心在几何中心，重心可以在物体之外。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-044"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q018",
+    "question": "两个物体表面刚好接触但没有挤压和弹性形变，能断定它们之间有弹力吗？",
+    "answer": "不能。接触还不够，产生接触弹力还需要弹性形变。",
+    "knowledge_points": [
+      "KP-B1-046"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-046",
+        "doc_name": "physics_b1",
+        "page_no": 25,
+        "paragraph_id": "DOC-96F4C2EB-P00073",
+        "char_start": 20,
+        "char_end": 75,
+        "text": "弹力：发生形变的物体要恢复原状而对接触物体产生的力。弹力产生条件是接触且发生弹性形变，方向总是与形变方向相反。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-043"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q019",
+    "question": "弹簧原长12 cm，受拉后长15 cm，劲度系数200 N/m，在弹性限度内弹力多大？",
+    "answer": "伸长量为0.03 m，由胡克定律得弹力6 N。",
+    "knowledge_points": [
+      "KP-B1-047"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-047",
+        "doc_name": "physics_b1",
+        "page_no": 25,
+        "paragraph_id": "DOC-96F4C2EB-P00074",
+        "char_start": 97,
+        "char_end": 151,
+        "text": "胡克定律：弹簧的弹力与形变量成正比F=kx。在弹性限度内弹力大小与弹簧伸长或压缩的长度成正比，k为劲度系数。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-046"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q020",
+    "question": "箱子相对水平地面向右滑动，正压力100 N，动摩擦因数0.3，地面对箱子的滑动摩擦力如何确定？",
+    "answer": "大小为0.3×100=30 N，方向向左。",
+    "knowledge_points": [
+      "KP-B1-048"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-048",
+        "doc_name": "physics_b1",
+        "page_no": 26,
+        "paragraph_id": "DOC-96F4C2EB-P00077",
+        "char_start": 32,
+        "char_end": 93,
+        "text": "滑动摩擦力：两个相互挤压的物体发生相对滑动时在接触面上产生的阻力。滑动摩擦力大小F=μFN，方向与物体相对滑动的方向相反。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-006",
+      "KP-B1-046"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q021",
+    "question": "水平推力为6 N，木箱没动，最大静摩擦力为10 N，若无其他水平力，实际静摩擦力是多少？",
+    "answer": "由平衡得6 N，方向与推力相反，并未达到最大值。",
+    "knowledge_points": [
+      "KP-B1-049"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-049",
+        "doc_name": "physics_b1",
+        "page_no": 27,
+        "paragraph_id": "DOC-96F4C2EB-P00079",
+        "char_start": 20,
+        "char_end": 83,
+        "text": "静摩擦力：两个相对静止但有相对运动趋势的物体间的摩擦力。静摩擦力大小应由物体的受力和运动状态确定，物体平衡时可用平衡条件求解。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-006",
+      "KP-B1-046"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q022",
+    "question": "卡车与小车相撞时，卡车对小车的力一定更大吗？请用牛顿第三定律解释。",
+    "answer": "不是。两车间的相互作用力始终等大反向，分别作用于两车。",
+    "knowledge_points": [
+      "KP-B1-054"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-054",
+        "doc_name": "physics_b1",
+        "page_no": 29,
+        "paragraph_id": "DOC-96F4C2EB-P00086",
+        "char_start": 102,
+        "char_end": 172,
+        "text": "牛顿第三定律：两个物体间的作用力与反作用力总是大小相等、方向相反、作用在同一直线上。作用力与反作用力分别作用在两个物体上，不能求它们的合力。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-053"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q023",
+    "question": "桌面对静止书本的支持力与书对桌面的压力为什么不是一对平衡力？",
+    "answer": "两力分属书和桌面，是相互作用力；平衡力必须作用于同一物体。",
+    "knowledge_points": [
+      "KP-B1-055"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-055",
+        "doc_name": "physics_b1",
+        "page_no": 30,
+        "paragraph_id": "DOC-96F4C2EB-P00088",
+        "char_start": 20,
+        "char_end": 90,
+        "text": "相互作用力与平衡力的区别：相互作用力作用在两个物体上，平衡力作用在同一物体上。二力平衡的两个力性质可以不同，作用力与反作用力的性质必然相同。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-054",
+      "KP-B1-064"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q024",
+    "question": "质点受向东3 N和向北4 N的力，再加一个怎样的力才能平衡？",
+    "answer": "两力合力大小为5 N；第三个力应与合力反向，即向西3 N、向南4 N的合成，大小5 N。",
+    "knowledge_points": [
+      "KP-B1-059",
+      "KP-B1-064"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-059",
+        "doc_name": "physics_b1",
+        "page_no": 31,
+        "paragraph_id": "DOC-96F4C2EB-P00093",
+        "char_start": 183,
+        "char_end": 247,
+        "text": "平行四边形定则：以表示两个分力的线段为邻边作平行四边形，对角线表示合力。它是矢量合成的普遍法则，位移、速度等矢量的合成同样适用。"
+      },
+      {
+        "kp_id": "KP-B1-064",
+        "doc_name": "physics_b1",
+        "page_no": 33,
+        "paragraph_id": "DOC-96F4C2EB-P00099",
+        "char_start": 156,
+        "char_end": 216,
+        "text": "共点力的平衡条件：物体所受的合力为零，即合力∑F=0。正交分解后可写成x、y方向合力分别为零，是求解平衡问题的基本依据。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-010",
+      "KP-B1-058",
+      "KP-B1-062",
+      "KP-B1-063"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q025",
+    "question": "两车由轻绳连接在光滑水平面上一起加速，求共同加速度和绳中拉力分别适合整体法还是隔离法？",
+    "answer": "先对两车用整体法求加速度，再隔离一车由其受力求拉力。",
+    "knowledge_points": [
+      "KP-B1-065"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-065",
+        "doc_name": "physics_b1",
+        "page_no": 34,
+        "paragraph_id": "DOC-96F4C2EB-P00101",
+        "char_start": 28,
+        "char_end": 94,
+        "text": "整体法与隔离法：研究受力时把多个物体作为一个整体或单独分析的方法。整体法用于分析系统所受的外力，隔离法用于分析内力，二者常结合使用。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-054",
+      "KP-B1-057"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q026",
+    "question": "公交车急刹时乘客上身为什么向前倾？惯性是向前的力吗？",
+    "answer": "上身因惯性倾向保持原来的速度，而脚随车减速。惯性是性质，不是力。",
+    "knowledge_points": [
+      "KP-B1-068"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-068",
+        "doc_name": "physics_b1",
+        "page_no": 36,
+        "paragraph_id": "DOC-96F4C2EB-P00106",
+        "char_start": 20,
+        "char_end": 72,
+        "text": "惯性：物体保持原来运动状态不变的性质。一切物体都有惯性，惯性是物体的固有属性，与受力情况和运动状态无关。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-067"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q027",
+    "question": "用控制变量法探究加速度与质量的关系，应保持哪个量不变，改变哪个量？",
+    "answer": "保持合外力不变，改变研究对象的质量并测量相应加速度。",
+    "knowledge_points": [
+      "KP-B1-071"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-071",
+        "doc_name": "physics_b1",
+        "page_no": 37,
+        "paragraph_id": "DOC-96F4C2EB-P00110",
+        "char_start": 45,
+        "char_end": 111,
+        "text": "控制变量法：研究多个变量问题时保持其他量不变、逐个研究的方法。探究加速度与力、质量关系时，先控制质量探究a与F，再控制力探究a与m。"
+      }
+    ],
+    "prerequisites": [],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q028",
+    "question": "质量2 kg的小车同时受到向右10 N和向左4 N的水平力，竖直受力平衡，加速度是多少？",
+    "answer": "合力向右6 N，故加速度向右3 m/s²。",
+    "knowledge_points": [
+      "KP-B1-075"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-075",
+        "doc_name": "physics_b1",
+        "page_no": 39,
+        "paragraph_id": "DOC-96F4C2EB-P00116",
+        "char_start": 35,
+        "char_end": 98,
+        "text": "牛顿第二定律：物体加速度的大小与所受合力成正比、与质量成反比。加速度的方向与合外力方向相同，揭示了力与运动状态变化的定量关系。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-070",
+      "KP-B1-073"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q029",
+    "question": "在光滑水平面上推小车，突然撤去唯一的水平推力，加速度会延迟一段时间才消失吗？",
+    "answer": "不会。合力变为零时加速度立即变为零。",
+    "knowledge_points": [
+      "KP-B1-077"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-077",
+        "doc_name": "physics_b1",
+        "page_no": 40,
+        "paragraph_id": "DOC-96F4C2EB-P00120",
+        "char_start": 113,
+        "char_end": 176,
+        "text": "牛顿第二定律的瞬时性：加速度与合外力同时产生、同时变化、同时消失。某一时刻的合外力决定该时刻的加速度，力一变化加速度立即变化。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-076"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q030",
+    "question": "在力学单位制中，米、千克、秒和牛顿哪些是国际单位制基本单位？",
+    "answer": "米、千克、秒是基本单位；牛顿是导出单位。",
+    "knowledge_points": [
+      "KP-B1-080"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-080",
+        "doc_name": "physics_b1",
+        "page_no": 42,
+        "paragraph_id": "DOC-96F4C2EB-P00124",
+        "char_start": 20,
+        "char_end": 70,
+        "text": "基本单位：所选定的、不依赖其他单位的基本物理量的单位。力学中选定长度、质量、时间的单位作为基本单位。"
+      }
+    ],
+    "prerequisites": [],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q031",
+    "question": "电梯正在下降但逐渐减速，站在秤上的人处于超重还是失重状态？",
+    "answer": "加速度向上，秤的示数大于重力，处于超重状态。",
+    "knowledge_points": [
+      "KP-B1-087"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-087",
+        "doc_name": "physics_b1",
+        "page_no": 45,
+        "paragraph_id": "DOC-96F4C2EB-P00133",
+        "char_start": 20,
+        "char_end": 69,
+        "text": "超重：物体对支持物的压力大于它自身重力的现象。当物体具有向上的加速度时出现超重，此时视重大于实重。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-044",
+      "KP-B1-078"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q032",
+    "question": "物体和弹簧秤一起自由下落时示数为何为零？完全失重意味着重力消失吗？",
+    "answer": "两者均以g向下加速，理想秤不再承受物体的拉力；重力仍然存在。",
+    "knowledge_points": [
+      "KP-B1-089"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B1-089",
+        "doc_name": "physics_b1",
+        "page_no": 46,
+        "paragraph_id": "DOC-96F4C2EB-P00137",
+        "char_start": 35,
+        "char_end": 83,
+        "text": "完全失重：物体对支持物的压力为零的现象。当物体具有大小为g、方向向下的加速度时处于完全失重状态。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-040",
+      "KP-B1-088"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q033",
+    "question": "已画出小球的曲线运动轨迹，怎样在轨迹上一点标出瞬时速度的方向？",
+    "answer": "作该点的切线，沿切线指向小球前进的一侧。",
+    "knowledge_points": [
+      "KP-B2-002"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-002",
+        "doc_name": "physics_b2",
+        "page_no": 49,
+        "paragraph_id": "DOC-A0C0F17F-P00004",
+        "char_start": 20,
+        "char_end": 84,
+        "text": "曲线运动的速度方向：曲线运动中质点在某点的速度方向沿轨迹在该点的切线方向。由切线方向不断改变可知，曲线运动的速度方向时刻在变化。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-014",
+      "KP-B2-001"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q034",
+    "question": "将抛体运动分解为水平和竖直运动后，求总时间要把两个分运动的时间相加吗？",
+    "answer": "不用。两个分运动同时发生，经历的时间都等于合运动的时间。",
+    "knowledge_points": [
+      "KP-B2-005"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-005",
+        "doc_name": "physics_b2",
+        "page_no": 50,
+        "paragraph_id": "DOC-A0C0F17F-P00008",
+        "char_start": 37,
+        "char_end": 95,
+        "text": "合运动与分运动：物体实际发生的运动叫合运动，同时参与的几个运动叫分运动。各分运动互不影响，合运动与分运动具有等时性。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-006",
+      "KP-B1-010"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q035",
+    "question": "河宽120 m，水流平行河岸，船在静水中的速度为3 m/s，允许漂到下游，怎样渡河用时最短？",
+    "answer": "船头垂直河岸，使过河分速度最大，最短时间120/3=40 s。",
+    "knowledge_points": [
+      "KP-B2-008"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-008",
+        "doc_name": "physics_b2",
+        "page_no": 51,
+        "paragraph_id": "DOC-A0C0F17F-P00011",
+        "char_start": 89,
+        "char_end": 146,
+        "text": "小船渡河问题：研究小船渡河时间和位移的合成与分解问题。渡河时间由垂直河岸的分速度决定，船头垂直河岸时渡河时间最短。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-012",
+      "KP-B2-006"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q036",
+    "question": "平抛频闪照片中相邻点的水平间距相等，竖直间距依次为1、3、5 cm，频闪等时，说明两个方向各做什么运动？",
+    "answer": "水平匀速；竖直方向等时位移之差恒为2 cm，符合匀加速运动。",
+    "knowledge_points": [
+      "KP-B2-012"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-012",
+        "doc_name": "physics_b2",
+        "page_no": 53,
+        "paragraph_id": "DOC-A0C0F17F-P00016",
+        "char_start": 20,
+        "char_end": 88,
+        "text": "实验数据处理与轨迹描绘：由频闪照片或描点确定平抛运动的轨迹。水平方向相邻点间距相等说明水平匀速，竖直方向相邻点间距差相等说明竖直匀加速。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-011"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q037",
+    "question": "小球以6 m/s水平抛出，忽略空气阻力，g取10 m/s²，飞行0.8秒时合速度大小是多少？",
+    "answer": "水平分速度6 m/s，竖直分速度向下8 m/s，合速度大小10 m/s。",
+    "knowledge_points": [
+      "KP-B2-014"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-014",
+        "doc_name": "physics_b2",
+        "page_no": 54,
+        "paragraph_id": "DOC-A0C0F17F-P00019",
+        "char_start": 20,
+        "char_end": 91,
+        "text": "平抛运动的速度：平抛运动某时刻的速度由水平分速度和竖直分速度合成。水平分速度v0保持不变，竖直分速度vy=gt，合速度的大小和方向随时间变化。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-006",
+      "KP-B2-017"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q038",
+    "question": "从足够高的平台以12 m/s平抛小球，不计阻力，g取10 m/s²，1秒末合位移大小是多少？",
+    "answer": "水平位移12 m，竖直下降5 m，合位移大小13 m。",
+    "knowledge_points": [
+      "KP-B2-015"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-015",
+        "doc_name": "physics_b2",
+        "page_no": 54,
+        "paragraph_id": "DOC-A0C0F17F-P00021",
+        "char_start": 123,
+        "char_end": 194,
+        "text": "平抛运动的位移：平抛运动某时刻的位移由水平位移和竖直位移合成。水平位移x=v0t，竖直位移y=1/2gt²，合位移由二者按平行四边形定则合成。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-006",
+      "KP-B2-017"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q039",
+    "question": "同一高度同时平抛两球，初速度大小之比为1:2，忽略阻力，落到同一水平地面时飞行时间和射程之比各是多少？",
+    "answer": "高度相同，飞行时间比为1:1；水平射程比为1:2。",
+    "knowledge_points": [
+      "KP-B2-016"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-016",
+        "doc_name": "physics_b2",
+        "page_no": 55,
+        "paragraph_id": "DOC-A0C0F17F-P00023",
+        "char_start": 47,
+        "char_end": 126,
+        "text": "平抛运动的规律：平抛运动的时间由下落高度决定，水平位移由初速度和高度共同决定。由y=1/2gt²得运动时间t=√(2y/g)，水平射程x=v0√(2y/g)。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-014",
+      "KP-B2-015"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q040",
+    "question": "忽略空气阻力，斜向上抛出的球到达最高点时，为什么还有水平速度？",
+    "answer": "斜抛的水平分运动是匀速运动，最高点仅竖直分速度为零。",
+    "knowledge_points": [
+      "KP-B2-018"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-018",
+        "doc_name": "physics_b2",
+        "page_no": 56,
+        "paragraph_id": "DOC-A0C0F17F-P00026",
+        "char_start": 112,
+        "char_end": 166,
+        "text": "斜抛运动：初速度方向与水平方向成一角度的抛体运动。斜抛运动可分解为水平方向的匀速运动和竖直方向的匀变速运动。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-029",
+      "KP-B1-033",
+      "KP-B1-044",
+      "KP-B2-007"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q041",
+    "question": "转盘匀速转动，每分钟转120圈，每转一圈的周期多长？",
+    "answer": "转速为2圈每秒，周期为0.5 s。",
+    "knowledge_points": [
+      "KP-B2-021"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-021",
+        "doc_name": "physics_b2",
+        "page_no": 58,
+        "paragraph_id": "DOC-A0C0F17F-P00033",
+        "char_start": 101,
+        "char_end": 154,
+        "text": "周期与转速：周期是转一圈所用的时间，转速是单位时间转过的圈数。周期T与转速n互为倒数关系，周期的单位是秒。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-007"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q042",
+    "question": "同一刚性转盘上两点到转轴的距离分别为10 cm和30 cm，角速度和线速度大小之比各是多少？",
+    "answer": "角速度比1:1；由v=ωr得线速度大小比1:3。",
+    "knowledge_points": [
+      "KP-B2-022"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-022",
+        "doc_name": "physics_b2",
+        "page_no": 59,
+        "paragraph_id": "DOC-A0C0F17F-P00035",
+        "char_start": 31,
+        "char_end": 91,
+        "text": "线速度与角速度的关系：线速度的大小等于角速度与半径的乘积v=ωr。同一圆周上各点角速度相同，线速度与角速度由半径相联系。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-019",
+      "KP-B2-020"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q043",
+    "question": "物体做匀速圆周运动时，向心力为何能改变速度却不改变速率？",
+    "answer": "向心力指向圆心，始终与瞬时速度垂直，只改变速度方向。",
+    "knowledge_points": [
+      "KP-B2-025"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-025",
+        "doc_name": "physics_b2",
+        "page_no": 61,
+        "paragraph_id": "DOC-A0C0F17F-P00040",
+        "char_start": 20,
+        "char_end": 73,
+        "text": "向心力：做圆周运动的物体所受的指向圆心的合力。向心力是按效果命名的力，方向始终指向圆心，只改变速度的方向。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-003",
+      "KP-B2-023"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q044",
+    "question": "质量0.5 kg的球以4 m/s的速率沿半径2 m的圆周运动，所需向心力多大？",
+    "answer": "F=mv²/r=0.5×16/2=4 N。",
+    "knowledge_points": [
+      "KP-B2-026"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-026",
+        "doc_name": "physics_b2",
+        "page_no": 61,
+        "paragraph_id": "DOC-A0C0F17F-P00041",
+        "char_start": 95,
+        "char_end": 153,
+        "text": "向心力的大小：向心力F=mv²/r=mω²r。向心力的大小与质量、线速度、角速度和半径有关，由物体所受的合外力提供。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-025",
+      "KP-B2-031"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q045",
+    "question": "汽车在水平弯道匀速转弯，若静摩擦力已提供向心力，受力图中还要单独画一个向心力吗？",
+    "answer": "不要。向心力是按作用效果命名的，另画会重复计入。",
+    "knowledge_points": [
+      "KP-B2-028"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-028",
+        "doc_name": "physics_b2",
+        "page_no": 62,
+        "paragraph_id": "DOC-A0C0F17F-P00044",
+        "char_start": 91,
+        "char_end": 148,
+        "text": "向心力是效果力：向心力是按效果命名的，不是一种新的性质力。受力分析时不能再额外加上一个向心力，它由实际的力来提供。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-025"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q046",
+    "question": "在半径不变的弯道上，车速增至原来的两倍，向心加速度大小变为几倍？",
+    "answer": "由a=v²/r得变为4倍。",
+    "knowledge_points": [
+      "KP-B2-031"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-031",
+        "doc_name": "physics_b2",
+        "page_no": 63,
+        "paragraph_id": "DOC-A0C0F17F-P00048",
+        "char_start": 104,
+        "char_end": 151,
+        "text": "向心加速度的大小：向心加速度a=v²/r=ω²r。向心加速度的大小与线速度、角速度及半径有关。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-022",
+      "KP-B2-030"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q047",
+    "question": "匀速圆周运动的向心加速度大小不变，为什么还说它是变加速运动？",
+    "answer": "加速度始终指向圆心，方向不断变化，因而加速度矢量不恒定。",
+    "knowledge_points": [
+      "KP-B2-032"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-032",
+        "doc_name": "physics_b2",
+        "page_no": 64,
+        "paragraph_id": "DOC-A0C0F17F-P00050",
+        "char_start": 33,
+        "char_end": 82,
+        "text": "向心加速度的方向：向心加速度的方向总是指向圆心。由于其方向时刻改变，匀速圆周运动是一种变加速运动。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-030"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q048",
+    "question": "雨天汽车在弯道上速度过大，可用摩擦力不足以提供向心力，汽车还能沿原圆弧行驶吗？",
+    "answer": "不能，会偏向原圆弧外侧，出现离心运动。",
+    "knowledge_points": [
+      "KP-B2-035"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-035",
+        "doc_name": "physics_b2",
+        "page_no": 66,
+        "paragraph_id": "DOC-A0C0F17F-P00056",
+        "char_start": 41,
+        "char_end": 100,
+        "text": "离心运动：物体所受的合力不足以提供所需向心力时做的远离圆心的运动。当提供向心力的力突然消失或不足时，物体将做离心运动。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-068",
+      "KP-B2-026"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q049",
+    "question": "根据开普勒第一定律，画行星的非圆椭圆轨道时太阳应放在中心还是焦点？",
+    "answer": "应放在椭圆的一个焦点上，而非椭圆中心。",
+    "knowledge_points": [
+      "KP-B2-038"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-038",
+        "doc_name": "physics_b2",
+        "page_no": 68,
+        "paragraph_id": "DOC-A0C0F17F-P00062",
+        "char_start": 94,
+        "char_end": 160,
+        "text": "开普勒第一定律：所有行星绕太阳运动的轨道都是椭圆，太阳处在椭圆的一个焦点上。又称轨道定律，指明了行星运动的轨道形状及太阳所处的位置。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-037"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q050",
+    "question": "同一行星经过近日点和远日点时哪处速率更大？请用面积定律说明。",
+    "answer": "近日点更大。等时间扫过相等面积，近日点距离较小，切向速率较大。",
+    "knowledge_points": [
+      "KP-B2-039"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-039",
+        "doc_name": "physics_b2",
+        "page_no": 68,
+        "paragraph_id": "DOC-A0C0F17F-P00063",
+        "char_start": 182,
+        "char_end": 244,
+        "text": "开普勒第二定律：对任意一个行星，太阳与它的连线在相等时间内扫过相等的面积。又称面积定律，说明行星离太阳越近时运动的速率越大。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-007",
+      "KP-B2-037"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q051",
+    "question": "绕同一恒星的两行星轨道半长轴之比为4:1，按开普勒第三定律公转周期之比是多少？",
+    "answer": "周期平方比为4³:1=64:1，周期比为8:1。",
+    "knowledge_points": [
+      "KP-B2-040"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-040",
+        "doc_name": "physics_b2",
+        "page_no": 69,
+        "paragraph_id": "DOC-A0C0F17F-P00064",
+        "char_start": 20,
+        "char_end": 76,
+        "text": "开普勒第三定律：所有行星轨道半长轴的三次方与公转周期二次方的比值都相等。又称周期定律，这个比值只与中心天体有关。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-021",
+      "KP-B2-038"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q052",
+    "question": "两个质点的质量都变为原来的两倍，距离变为原来的三倍，万有引力变为原来的多少？",
+    "answer": "引力与质量乘积成正比，与距离平方成反比，变为原来的4/9。",
+    "knowledge_points": [
+      "KP-B2-041"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-041",
+        "doc_name": "physics_b2",
+        "page_no": 70,
+        "paragraph_id": "DOC-A0C0F17F-P00067",
+        "char_start": 20,
+        "char_end": 87,
+        "text": "万有引力定律：任何两个物体都相互吸引，引力与质量乘积成正比、与距离二次方成反比。由牛顿提出，揭示了天体运动与地面物体运动遵循同一规律。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-001",
+      "KP-B1-043"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q053",
+    "question": "忽略地球自转，已知地表重力加速度g、地球半径R及引力常量G，怎样估算地球质量？",
+    "answer": "令地表物体的mg=GMm/R²，约去m得M=gR²/G。",
+    "knowledge_points": [
+      "KP-B2-046"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-046",
+        "doc_name": "physics_b2",
+        "page_no": 73,
+        "paragraph_id": "DOC-A0C0F17F-P00076",
+        "char_start": 20,
+        "char_end": 83,
+        "text": "称量地球的质量：利用地面重力加速度和地球半径估算地球的质量。由mg=GMm/R²得M=gR²/G，知道g和R即可求得地球质量。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-042",
+      "KP-B2-044"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q054",
+    "question": "第一宇宙速度约为多少？它对应近地圆轨道运动还是脱离地球引力？",
+    "answer": "约7.9 km/s，对应近地圆轨道环绕运动，并非逃逸速度。",
+    "knowledge_points": [
+      "KP-B2-049"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-049",
+        "doc_name": "physics_b2",
+        "page_no": 75,
+        "paragraph_id": "DOC-A0C0F17F-P00082",
+        "char_start": 20,
+        "char_end": 86,
+        "text": "第一宇宙速度：物体贴近地球表面做圆周运动所需的环绕速度。第一宇宙速度约为7.9km/s，是人造卫星的最小发射速度，也是最大环绕速度。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-044",
+      "KP-B2-050"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q055",
+    "question": "两颗人造地球卫星分别在高低不同的圆轨道上运行，哪颗线速度较小、周期较长？",
+    "answer": "高轨卫星的轨道半径较大，线速度较小，周期较长。",
+    "knowledge_points": [
+      "KP-B2-050"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-050",
+        "doc_name": "physics_b2",
+        "page_no": 75,
+        "paragraph_id": "DOC-A0C0F17F-P00084",
+        "char_start": 135,
+        "char_end": 200,
+        "text": "人造地球卫星的运行规律：卫星绕地球运动时，万有引力提供其做圆周运动的向心力。轨道半径越大，卫星的线速度越小、角速度越小、周期越长。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-026",
+      "KP-B2-041"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q056",
+    "question": "要精确描述接近光速运动的宏观飞船，能直接套用牛顿力学吗？为什么？",
+    "answer": "不能。牛顿力学适用于宏观、低速、弱引力情形，接近光速时需要相对论。",
+    "knowledge_points": [
+      "KP-B2-055"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-055",
+        "doc_name": "physics_b2",
+        "page_no": 78,
+        "paragraph_id": "DOC-A0C0F17F-P00091",
+        "char_start": 20,
+        "char_end": 76,
+        "text": "牛顿力学的局限性：牛顿力学只适用于宏观、低速、弱引力的情况。对高速运动需用相对论，对微观粒子需用量子力学来描述。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-079",
+      "KP-B2-053"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q057",
+    "question": "用与水平方向成60°的20 N恒力斜向前拉箱子，箱子水平前进5 m，拉力做功多少？",
+    "answer": "W=20×5×cos60°=50 J。",
+    "knowledge_points": [
+      "KP-B2-056"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-056",
+        "doc_name": "physics_b2",
+        "page_no": 79,
+        "paragraph_id": "DOC-A0C0F17F-P00094",
+        "char_start": 20,
+        "char_end": 66,
+        "text": "功：力与物体在力的方向上发生的位移的乘积。力对物体做功的条件是有力作用且沿力的方向上有位移。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-008",
+      "KP-B1-043"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q058",
+    "question": "人提着箱子水平匀速直线行走，手对箱子竖直向上的提力做正功、负功还是不做功？",
+    "answer": "提力与位移垂直，不做功。",
+    "knowledge_points": [
+      "KP-B2-057"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-057",
+        "doc_name": "physics_b2",
+        "page_no": 79,
+        "paragraph_id": "DOC-A0C0F17F-P00096",
+        "char_start": 102,
+        "char_end": 158,
+        "text": "正功与负功：力与位移夹角小于90°做正功，大于90°做负功。夹角等于90°时不做功，负功表示该力阻碍物体的运动。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-056"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q059",
+    "question": "两台起重机各做功6000 J，甲用10秒，乙用15秒，比较两者的平均功率。",
+    "answer": "甲为600 W，乙为400 W，甲的平均功率是乙的1.5倍。",
+    "knowledge_points": [
+      "KP-B2-059"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-059",
+        "doc_name": "physics_b2",
+        "page_no": 80,
+        "paragraph_id": "DOC-A0C0F17F-P00099",
+        "char_start": 110,
+        "char_end": 148,
+        "text": "功率：功与完成这些功所用时间的比值。功率描述做功的快慢，是标量，单位是瓦特。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-007",
+      "KP-B2-056"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q060",
+    "question": "以桌面为零势能面，质量2 kg的球在桌面下方0.5 m处，取g=10 m/s²，它的重力势能可以是负数吗？",
+    "answer": "可以。相对桌面h=−0.5 m，重力势能为−10 J。",
+    "knowledge_points": [
+      "KP-B2-062"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-062",
+        "doc_name": "physics_b2",
+        "page_no": 82,
+        "paragraph_id": "DOC-A0C0F17F-P00105",
+        "char_start": 47,
+        "char_end": 101,
+        "text": "重力势能：物体由于被举高而具有的能量。重力势能Ep=mgh，是标量且具有相对性，其大小与参考平面的选取有关。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-003",
+      "KP-B1-044"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q061",
+    "question": "同一箱子从地面运到同一楼层，走斜坡和乘电梯两种路径下重力做功有差别吗？",
+    "answer": "没有。重力做功只取决于高度差，两次都做相同的负功。",
+    "knowledge_points": [
+      "KP-B2-063"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-063",
+        "doc_name": "physics_b2",
+        "page_no": 83,
+        "paragraph_id": "DOC-A0C0F17F-P00107",
+        "char_start": 32,
+        "char_end": 83,
+        "text": "重力做功的特点：重力做功只与初末位置的高度差有关，与路径无关。正是这一特点使重力势能具有确定的变化量。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-044",
+      "KP-B2-056"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q062",
+    "question": "质量2 kg的小车速率从3 m/s增加到5 m/s，即使合力变化，能求合外力做的总功吗？",
+    "answer": "能。由动能定理，总功为动能增量，即2×(5²−3²)/2=16 J。",
+    "knowledge_points": [
+      "KP-B2-066",
+      "KP-B2-067"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-066",
+        "doc_name": "physics_b2",
+        "page_no": 85,
+        "paragraph_id": "DOC-A0C0F17F-P00114",
+        "char_start": 54,
+        "char_end": 101,
+        "text": "动能：物体由于运动而具有的能量。动能Ek=1/2mv²，是标量，其大小与质量和速度的平方有关。"
+      },
+      {
+        "kp_id": "KP-B2-067",
+        "doc_name": "physics_b2",
+        "page_no": 86,
+        "paragraph_id": "DOC-A0C0F17F-P00116",
+        "char_start": 38,
+        "char_end": 94,
+        "text": "动能定理：合外力对物体做的功等于物体动能的变化。动能定理反映做功与动能变化的等价关系，既适用于恒力也适用于变力。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-015",
+      "KP-B1-035",
+      "KP-B1-076",
+      "KP-B2-058"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q063",
+    "question": "忽略空气阻力和悬点摩擦，单摆从最高处摆到最低处，重力势能、动能和机械能如何变化？",
+    "answer": "绳的拉力不做功，只有重力做功，重力势能减少，动能增加，总机械能不变。",
+    "knowledge_points": [
+      "KP-B2-071"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-071",
+        "doc_name": "physics_b2",
+        "page_no": 88,
+        "paragraph_id": "DOC-A0C0F17F-P00123",
+        "char_start": 103,
+        "char_end": 167,
+        "text": "机械能守恒定律：在只有重力或弹力做功的系统内，动能与势能相互转化，总机械能保持不变。机械能守恒定律是能量守恒定律的一种特殊情形。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B2-064",
+      "KP-B2-067",
+      "KP-B2-070"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  },
+  {
+    "id": "Q064",
+    "question": "用重物从静止下落的纸带验证机械能守恒，应比较哪两个量？为什么实测动能增加量常略小？",
+    "answer": "比较mgh与mv²/2；空气和纸带摩擦等阻力使部分机械能转化为内能。",
+    "knowledge_points": [
+      "KP-B2-074",
+      "KP-B2-076"
+    ],
+    "citations": [
+      {
+        "kp_id": "KP-B2-074",
+        "doc_name": "physics_b2",
+        "page_no": 90,
+        "paragraph_id": "DOC-A0C0F17F-P00128",
+        "char_start": 41,
+        "char_end": 98,
+        "text": "实验原理：通过测量下落高度和速度来验证机械能守恒。在只有重力做功的自由落体运动中，验证mgh是否等于1/2mv²。"
+      },
+      {
+        "kp_id": "KP-B2-076",
+        "doc_name": "physics_b2",
+        "page_no": 91,
+        "paragraph_id": "DOC-A0C0F17F-P00131",
+        "char_start": 99,
+        "char_end": 173,
+        "text": "数据处理与误差分析：由纸带数据计算重力势能的减少量与动能的增加量并加以比较。重力势能的减少量通常略大于动能的增加量，因为阻力使部分机械能转化为内能。"
+      }
+    ],
+    "prerequisites": [
+      "KP-B1-027",
+      "KP-B1-041",
+      "KP-B2-072",
+      "KP-B2-075"
+    ],
+    "prerequisite_source": "同源知识图谱直接前置，非独立人工标注"
+  }
+]

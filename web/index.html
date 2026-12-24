@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>知轨 · 课程知识库</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap row">
+    <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#12685e"/><path d="M10 11q5-2 10 2 5-4 10-2v17q-5-2-10 2-5-4-10-2zM20 13v17" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>知轨 <small id="course-name">课程知识库</small></a>
+    <a id="back" href="/" hidden>← 全部课程</a>
+    <nav aria-label="课程导航" hidden><a href="#ask">课程问答</a><a href="#path">学习路径</a><a href="#points">知识点</a><a href="#graph">依赖图</a><a href="#docs">资料与标注</a><a href="#eval">评测</a></nav>
+  </div></header>
+  <main class="wrap">
+    <p id="status" role="status">正在加载课程…</p>
+    <section id="library" hidden>
+      <div class="hero row">
+        <div><small>知轨　/　课程知识库</small><h1>我的课程</h1><p>选择一门课程，继续提问、查阅资料或规划学习路径。</p></div>
+        <button id="create" class="primary">＋ 新建课程</button>
+      </div>
+      <div class="row shelf"><h2>全部课程</h2><small id="total"></small></div>
+      <div id="courses" class="grid"></div>
+    </section>
+    <section id="home" hidden>
+      <div class="hero">
+        <small>课程问答</small><h1>今天想弄懂什么？</h1>
+        <p>从课程资料中查找依据，沿着前置知识一步步理解。</p>
+        <div id="empty" hidden><h2>先导入第一份课程资料</h2><p>支持 PDF、PPTX、TXT 和 Markdown 文件。</p><a class="primary" href="#docs">导入资料 →</a></div>
+        <form id="ask"><textarea id="question" rows="3" required aria-label="课程问题" placeholder="输入你想了解的概念或问题…"></textarea><div class="row"><small id="stats"></small><button class="primary">提问　↗</button></div></form>
+      </div>
+      <div id="examples" class="row"><div class="row" id="prompts"></div></div>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+    <section id="view" hidden></section>
+    <noscript>请启用 JavaScript 后使用课程知识库。</noscript>
+  </main>
+  <dialog aria-labelledby="modal-title"><div class="row"><h2 id="modal-title"></h2><button id="close" aria-label="关闭">关闭</button></div><div id="body"></div></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

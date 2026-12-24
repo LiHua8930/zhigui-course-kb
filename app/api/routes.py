@@ -1,0 +1,345 @@
+"""HTTP API 路由。"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import List, Optional
+
+from fastapi import APIRouter, Body, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field
+
+from .. import database as db
+from ..config import get_settings
+from ..evaluation import compare_experiment, evaluate
+from ..ingest import (
+    delete_document,
+    get_document,
+    get_paragraph,
+    import_document,
+    list_documents,
+    list_pending,
+)
+from ..knowledge import service as ks
+from ..learning import clear_mastery, generate_path, get_mastery, set_mastery
+from ..qa import ask, recent_logs
+from ..retrieval import invalidate as invalidate_retrieval
+from ..seed import load_test_questions, seed_all
+
+router = APIRouter(prefix="/api")
+
+
+class CourseIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+@router.get('/courses')
+def courses():
+    with db.get_conn(get_settings().db_path) as conn:
+        return [dict(row) for row in conn.execute('SELECT id,name FROM courses ORDER BY rowid DESC')]
+
+
+@router.post('/courses', status_code=201)
+def create_course(payload: CourseIn):
+    from uuid import uuid4
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(422, '请输入课程名称')
+    course_id = uuid4().hex
+    with db.get_conn(get_settings().db_path) as conn:
+        row = conn.execute('INSERT OR IGNORE INTO courses(id,name) VALUES (?,?) RETURNING id', (course_id, name)).fetchone()
+        if not row:
+            raise HTTPException(409, '已有同名课程，请直接打开或换个名称')
+        db.init_db(db.course_dir(course_id) / 'app.db')
+    return {'id': course_id, 'name': name}
+
+
+# --------------------------------------------------------------------------
+# 基础信息
+# --------------------------------------------------------------------------
+@router.get("/health")
+def health() -> dict:
+    settings = get_settings()
+    return {
+        "status": "ok",
+        "llm_provider": settings.llm.resolved_provider,
+        "embedding_provider": settings.embedding.resolved_provider,
+    }
+
+
+@router.get("/stats")
+def stats() -> dict:
+    settings = get_settings()
+    counts = db.counts()
+    return {
+        "counts": counts,
+        "llm_provider": settings.llm.resolved_provider,
+        "embedding_provider": settings.embedding.resolved_provider,
+        "checks": {
+            "knowledge_points_ok": counts["knowledge_points"] >= 150,
+            "dependencies_ok": counts["dependencies"] >= 200,
+        },
+    }
+
+
+@router.post("/seed")
+def run_seed(force: bool = Query(False)) -> dict:
+    if db.current_course_id() != 'physics':
+        raise HTTPException(403, '示例数据仅限示例课程使用')
+    result = seed_all(force=force)
+    invalidate_retrieval()
+    return result
+
+
+# --------------------------------------------------------------------------
+# 资料
+# --------------------------------------------------------------------------
+@router.get("/documents")
+def documents() -> List[dict]:
+    return list_documents()
+
+
+@router.get("/documents/{doc_id}")
+def document_detail(doc_id: str) -> dict:
+    doc = get_document(doc_id)
+    if not doc:
+        raise HTTPException(404, "资料不存在")
+    return doc
+
+
+@router.delete("/documents/{doc_id}")
+def document_delete(doc_id: str) -> dict:
+    delete_document(doc_id)
+    invalidate_retrieval()
+    return {"status": "deleted", "doc_id": doc_id}
+
+
+@router.get("/documents/{doc_id}/pages/{page_no}")
+def document_page(doc_id: str, page_no: int) -> dict:
+    row = db.query_one("SELECT text FROM pages WHERE doc_id = ? AND page_no = ?", (doc_id, page_no))
+    if not row:
+        raise HTTPException(404, "页面不存在")
+    doc = get_document(doc_id)
+    paragraphs = db.query_all(
+        "SELECT id, para_no, char_start, char_end, text, is_formula FROM paragraphs"
+        " WHERE doc_id = ? AND page_no = ? ORDER BY para_no",
+        (doc_id, page_no),
+    )
+    return {
+        "doc_id": doc_id,
+        "doc_name": doc["name"] if doc else doc_id,
+        "page_no": page_no,
+        "text": row["text"],
+        "paragraphs": db.rows_to_dicts(paragraphs),
+    }
+
+
+@router.get("/paragraphs/{paragraph_id}")
+def paragraph_detail(paragraph_id: str) -> dict:
+    para = get_paragraph(paragraph_id)
+    if not para:
+        raise HTTPException(404, "段落不存在")
+    return para
+
+
+@router.post("/documents/upload")
+async def upload_document(file: UploadFile = File(...)) -> dict:
+    upload_dir = db.course_dir(db.current_course_id()) / 'uploads'
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    target = upload_dir / Path(file.filename or "upload.bin").name
+    target.write_bytes(await file.read())
+    result = import_document(target)
+    invalidate_retrieval()
+    return result
+
+
+@router.get("/pending")
+def pending() -> List[dict]:
+    return list_pending()
+
+
+# --------------------------------------------------------------------------
+# 知识点
+# --------------------------------------------------------------------------
+@router.get("/knowledge-points")
+def knowledge_points(
+    query: Optional[str] = None,
+    chapter: Optional[str] = None,
+    book: Optional[str] = None,
+    limit: int = 500,
+) -> List[dict]:
+    return ks.list_knowledge_points(query=query, chapter=chapter, book=book, limit=limit)
+
+
+@router.get("/knowledge-points/{kp_id}")
+def knowledge_point_detail(kp_id: str) -> dict:
+    kp = ks.get_knowledge_point(kp_id)
+    if not kp:
+        raise HTTPException(404, "知识点不存在")
+    return kp
+
+
+class KnowledgePointIn(BaseModel):
+    id: str
+    name: str
+    definition: str = ""
+    chapter: str = ""
+    section: str = ""
+    difficulty: int = 3
+    book: str = ""
+    keywords: List[str] = Field(default_factory=list)
+
+
+@router.post("/knowledge-points")
+def knowledge_point_upsert(item: KnowledgePointIn) -> dict:
+    ks.upsert_knowledge_point(item.model_dump())
+    return {"status": "ok", "id": item.id}
+
+
+@router.delete("/knowledge-points/{kp_id}")
+def knowledge_point_delete(kp_id: str) -> dict:
+    ks.delete_knowledge_point(kp_id)
+    return {"status": "deleted", "id": kp_id}
+
+
+@router.get("/knowledge-points/{kp_id}/suggest-mappings")
+def suggest_mappings(kp_id: str, top_n: int = 8) -> List[dict]:
+    return ks.suggest_mappings(kp_id, top_n=top_n)
+
+
+class MappingIn(BaseModel):
+    kp_id: str
+    paragraph_id: str
+    confidence: float = 1.0
+    source: str = "manual"
+
+
+@router.post("/mappings")
+def mapping_create(item: MappingIn) -> dict:
+    ks.upsert_mapping(item.kp_id, item.paragraph_id, item.confidence, item.source)
+    return {"status": "ok"}
+
+
+@router.delete("/mappings")
+def mapping_delete(kp_id: str, paragraph_id: str) -> dict:
+    ks.delete_mapping(kp_id, paragraph_id)
+    return {"status": "deleted"}
+
+
+# --------------------------------------------------------------------------
+# 依赖图
+# --------------------------------------------------------------------------
+@router.get("/dependencies")
+def dependencies() -> List[dict]:
+    return ks.list_dependencies()
+
+
+class DependencyIn(BaseModel):
+    from_kp: str
+    to_kp: str
+    strength: int = 2
+    note: str = ""
+
+
+@router.post("/dependencies")
+def dependency_upsert(item: DependencyIn) -> dict:
+    ks.upsert_dependency(item.from_kp, item.to_kp, item.strength, item.note)
+    return {"status": "ok"}
+
+
+@router.delete("/dependencies")
+def dependency_delete(from_kp: str, to_kp: str) -> dict:
+    ks.delete_dependency(from_kp, to_kp)
+    return {"status": "deleted"}
+
+
+@router.post("/dependencies/bulk")
+def dependency_bulk(edges: List[DependencyIn] = Body(...)) -> dict:
+    n = ks.bulk_upsert_dependencies([e.model_dump() for e in edges])
+    return {"status": "ok", "count": n}
+
+
+@router.get("/graph")
+def graph() -> dict:
+    return ks.graph_payload()
+
+
+@router.get("/graph/validate")
+def graph_validate() -> dict:
+    return ks.validate_graph()
+
+
+# --------------------------------------------------------------------------
+# 问答
+# --------------------------------------------------------------------------
+class AskIn(BaseModel):
+    question: str
+    user_id: str = "default"
+    top_n: Optional[int] = None
+
+
+@router.post("/qa/ask")
+def qa_ask(payload: AskIn) -> dict:
+    return ask(payload.question, user_id=payload.user_id, top_n=payload.top_n)
+
+
+@router.get("/qa/logs")
+def qa_logs(limit: int = 20) -> List[dict]:
+    return recent_logs(limit=limit)
+
+
+# --------------------------------------------------------------------------
+# 学习路径与掌握度
+# --------------------------------------------------------------------------
+@router.get("/learning-path")
+def learning_path(kp: str, user: str = "default") -> dict:
+    return generate_path(kp, user_id=user)
+
+
+class MasteryIn(BaseModel):
+    user_id: str = "default"
+    kp_id: str
+    status: str = "mastered"
+    score: float = 1.0
+
+
+@router.post("/mastery")
+def mastery_set(item: MasteryIn) -> dict:
+    set_mastery(item.user_id, item.kp_id, item.status, item.score)
+    return {"status": "ok"}
+
+
+@router.delete("/mastery")
+def mastery_clear(user_id: str = "default", kp_id: Optional[str] = None) -> dict:
+    clear_mastery(user_id, kp_id)
+    return {"status": "cleared"}
+
+
+@router.get("/mastery")
+def mastery_list(user_id: str = "default") -> dict:
+    return get_mastery(user_id)
+
+
+# --------------------------------------------------------------------------
+# 评测
+# --------------------------------------------------------------------------
+class EvalIn(BaseModel):
+    latency_sample: int = 30
+    limit: Optional[int] = None
+
+
+@router.post("/evaluate")
+def run_evaluation(payload: EvalIn = EvalIn()) -> dict:
+    if db.current_course_id() != 'physics':
+        raise HTTPException(403, '内置试题仅适用于示例课程')
+    questions = load_test_questions(get_settings().seed_dir)
+    if payload.limit:
+        questions = questions[: payload.limit]
+    return evaluate(questions, latency_sample=payload.latency_sample)
+
+
+class ExperimentIn(BaseModel):
+    records: List[dict]
+
+
+@router.post("/experiment/compare")
+def experiment_compare(payload: ExperimentIn) -> dict:
+    return compare_experiment(payload.records)
