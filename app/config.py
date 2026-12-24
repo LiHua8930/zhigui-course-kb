@@ -6,11 +6,35 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# 打包(PyInstaller)运行时的只读资源目录；源码运行时即项目根目录。
+_RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+
+
+def _writable_base() -> Path:
+    """返回可写基准目录：打包后指向用户目录，源码运行指向项目根目录。"""
+    override = os.environ.get("CKB_HOME")
+    if override:
+        return Path(override).expanduser().resolve()
+    if getattr(sys, "frozen", False):
+        root = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        return Path(root) / "ZhiGui"
+    return Path(__file__).resolve().parent.parent
+
+
+def _resolve_dir(preferred: Path, relative: str) -> Path:
+    """优先使用可写目录；不存在时回退到打包内置资源。"""
+    if preferred.exists():
+        return preferred
+    candidate = _RESOURCE_DIR / relative
+    return candidate if candidate.exists() else preferred
+
+
+BASE_DIR = _writable_base()
 
 
 def _load_dotenv(path: Path) -> None:
@@ -161,11 +185,17 @@ def load_settings(config_path: Optional[Path] = None, reload: bool = False) -> S
 
     _load_dotenv(BASE_DIR / ".env")
     cfg_path = config_path or (BASE_DIR / "config.yaml")
+    if not cfg_path.exists() and (_RESOURCE_DIR / "config.yaml").exists():
+        cfg_path = _RESOURCE_DIR / "config.yaml"
     raw = _load_yaml(cfg_path)
 
     data_dir = BASE_DIR / str(_dig(raw, "paths", "data_dir", default="data"))
-    seed_dir = BASE_DIR / str(_dig(raw, "paths", "seed_dir", default="data/seed"))
+    seed_dir = _resolve_dir(
+        BASE_DIR / str(_dig(raw, "paths", "seed_dir", default="data/seed")),
+        str(_dig(raw, "paths", "seed_dir", default="data/seed")),
+    )
     db_file = BASE_DIR / str(_dig(raw, "paths", "db_file", default="data/app.db"))
+    web_dir = _resolve_dir(BASE_DIR / "web", "web")
 
     llm = LLMSettings(
         provider=str(_env("LLM_PROVIDER", _dig(raw, "llm", "provider", default="auto"))),
@@ -213,6 +243,7 @@ def load_settings(config_path: Optional[Path] = None, reload: bool = False) -> S
         port=_as_int(_env("PORT", _dig(raw, "app", "port", default=8000)), 8000),
         data_dir=data_dir,
         seed_dir=seed_dir,
+        web_dir=web_dir,
         db_path=db_file,
         llm=llm,
         embedding=embedding,

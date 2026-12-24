@@ -7,6 +7,12 @@ __pycache__/
 data/*
 !data/seed/
 dist/
+build/
 .edgeone/
 node_modules/
 *.log
+*.apk
+*.idsig
+*.keystore
+android/keystore/
+android/build/
