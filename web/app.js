@@ -351,7 +351,9 @@ async function docsPage() {
     const data = new FormData();
     data.append('file', selected);
     const result = await api('documents/upload', 'POST', data);
-    notify(result.status === 'ready' ? `已导入 ${result.paragraphs} 段` : result.error || '导入失败');
+    const ex = result.extracted || {};
+    const extra = ex.knowledge_points ? `，自动抽取 ${ex.knowledge_points} 个知识点、${ex.dependencies || 0} 条依赖` : '';
+    notify(result.status === 'ready' ? `已导入 ${result.paragraphs} 段${extra}` : result.error || '导入失败');
     if (upload.isConnected) route();
   }, label('PDF、PPTX、TXT 或 Markdown', file));
   return stack(heading('资料与标注'), panel(upload, hint('打开资料页后可为段落标注知识点。')),

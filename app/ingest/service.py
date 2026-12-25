@@ -38,8 +38,9 @@ def _delete_document(doc_id: str) -> None:
         if para_ids:
             conn.executemany("DELETE FROM paragraph_vectors WHERE paragraph_id = ?", [(p,) for p in para_ids])
             conn.executemany("DELETE FROM kp_paragraph_map WHERE paragraph_id = ?", [(p,) for p in para_ids])
-        for table in ("paragraphs", "pages", "documents"):
-            conn.execute(f"DELETE FROM {table} WHERE {'id' if table != 'pages' else 'doc_id'} = ?", (doc_id,))
+        # paragraphs 主键是段落 id 而非 doc_id，必须按 doc_id 删除，否则同名资料重导入会撞唯一约束
+        conn.execute("DELETE FROM paragraphs WHERE doc_id = ?", (doc_id,))
+        conn.execute("DELETE FROM pages WHERE doc_id = ?", (doc_id,))
         conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
 
 
@@ -118,6 +119,9 @@ def import_document(
             )
     db.set_meta("embed_signature", provider.signature)
 
+    # 自动抽取知识点与前置依赖（有 Key 用大模型，否则回退离线规则）
+    extracted = _auto_extract(parsed.paragraphs, display_name, doc_id)
+
     return {
         "status": "ready",
         "doc_id": doc_id,
@@ -128,7 +132,42 @@ def import_document(
         "formulas": sum(1 for p in parsed.paragraphs if p.is_formula),
         "vectors": len(text_paras),
         "mapped": len(marker_maps),
+        "extracted": extracted,
     }
+
+
+def _auto_extract(paragraphs, display_name: str, doc_id: str) -> Dict:
+    """调用抽取器并把结果写入知识点 / 依赖 / 段落映射，返回统计摘要。"""
+    summary = {"knowledge_points": 0, "dependencies": 0, "source": "off"}
+    try:
+        from ..knowledge import service as ks
+        from ..providers.llm import get_llm_provider
+        from .extractor import extract_knowledge
+
+        use_llm = get_llm_provider().available
+        result = extract_knowledge(paragraphs, display_name, use_llm=use_llm)
+        if result.knowledge_points:
+            ks.bulk_upsert_knowledge_points(result.knowledge_points)
+        if result.dependencies:
+            ks.bulk_upsert_dependencies(result.dependencies)
+        if result.mappings:
+            db.executemany(
+                "INSERT OR REPLACE INTO kp_paragraph_map(kp_id, paragraph_id, confidence, source)"
+                " VALUES(?,?,?,?)",
+                [
+                    (m["kp_id"], f"{doc_id}-P{int(m['para_order_no']):05d}",
+                     float(m.get("confidence", 0.8)), "auto")
+                    for m in result.mappings
+                ],
+            )
+        summary = {
+            "knowledge_points": len(result.knowledge_points),
+            "dependencies": len(result.dependencies),
+            "source": result.source,
+        }
+    except Exception as exc:  # 抽取失败不影响资料导入本身
+        summary["error"] = str(exc)
+    return summary
 
 
 def import_paths(paths: List[Path]) -> List[Dict]:

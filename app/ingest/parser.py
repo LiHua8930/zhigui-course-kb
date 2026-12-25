@@ -26,6 +26,7 @@ SENT_END = "。！？!?；;：:”\"')）】."
 class ParsedPage:
     page_no: int
     text: str
+    unit_per_line: bool = False   # True 表示每行即一个段落（PPT 幻灯片，避免项目符号被误合并）
 
 
 @dataclass
@@ -68,6 +69,102 @@ def _pages_from_pdf(path: Path) -> List[ParsedPage]:
     return pages
 
 
+_A_TAG = "{http://schemas.openxmlformats.org/drawingml/2006/main}t"
+
+
+def _pptx_chart_lines(chart) -> List[str]:
+    """图表 → 类别/数值文本（形如「速度 v1 v2」）。"""
+    lines: List[str] = []
+    try:
+        cats = [str(c) for c in chart.plots[0].categories]
+    except Exception:
+        cats = []
+    for series in chart.series:
+        try:
+            values = list(series.values)
+        except Exception:
+            values = []
+        name = str(getattr(series, "name", "") or "").strip()
+        if cats and values:
+            body = "，".join(f"{c} {v}" for c, v in zip(cats, values))
+        else:
+            body = "，".join(str(v) for v in values)
+        if name or body:
+            lines.append(f"{name} {body}".strip())
+    return lines
+
+
+def _pptx_xml_texts(shape) -> List[str]:
+    """从形状底层 XML 兜底提取文本，覆盖 SmartArt / 图示等非文本框架对象。"""
+    try:
+        element = shape._element
+    except Exception:
+        return []
+    return [node.text.strip() for node in element.iter(_A_TAG) if node.text and node.text.strip()]
+
+
+def _pptx_diagram_texts(slide) -> List[str]:
+    """SmartArt 正文存放于独立的 diagramData 部件，按关系反查并提取文本。"""
+    out: List[str] = []
+    try:
+        rels = list(slide.part.rels.values())
+    except Exception:
+        return out
+    for rel in rels:
+        if "diagramData" not in (getattr(rel, "reltype", "") or ""):
+            continue
+        try:
+            blob = rel.target_part.blob.decode("utf-8", "ignore")
+        except Exception:
+            continue
+        out.extend(re.findall(r"<a:t>(.*?)</a:t>", blob))
+    return [t.strip() for t in out if t.strip()]
+
+
+def _pptx_shape_lines(shape) -> List[str]:
+    """递归提取单个形状中的文本行：文本框架 / 表格 / 图表 / 组合 / SmartArt。"""
+    from pptx.enum.shapes import MSO_SHAPE_TYPE
+
+    if getattr(shape, "shape_type", None) == MSO_SHAPE_TYPE.GROUP:
+        lines: List[str] = []
+        for child in shape.shapes:
+            lines.extend(_pptx_shape_lines(child))
+        return lines
+
+    lines = []
+    if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+        for para in shape.text_frame.paragraphs:
+            line = "".join(run.text for run in para.runs).strip() or (para.text or "").strip()
+            if line:
+                lines.append(line)
+    if getattr(shape, "has_table", False) and shape.has_table:
+        for row in shape.table.rows:
+            cells = [c.text.strip() for c in row.cells if c.text.strip()]
+            if cells:
+                lines.append(" | ".join(cells))
+    if getattr(shape, "has_chart", False) and shape.has_chart:
+        lines.extend(_pptx_chart_lines(shape.chart))
+    if not lines:
+        lines.extend(_pptx_xml_texts(shape))
+    return lines
+
+
+def _pptx_notes_lines(slide) -> List[str]:
+    """演讲者备注：PPT 的讲解正文常写在这里，此前被完全忽略。"""
+    try:
+        if not slide.has_notes_slide:
+            return []
+        frame = slide.notes_slide.notes_text_frame
+    except Exception:
+        return []
+    lines: List[str] = []
+    for para in (frame.paragraphs if frame is not None else []):
+        line = (para.text or "").strip()
+        if line:
+            lines.append(f"备注：{line}")
+    return lines
+
+
 def _pages_from_pptx(path: Path) -> List[ParsedPage]:
     from pptx import Presentation
 
@@ -76,17 +173,11 @@ def _pages_from_pptx(path: Path) -> List[ParsedPage]:
     for idx, slide in enumerate(prs.slides, start=1):
         chunks: List[str] = []
         for shape in slide.shapes:
-            if shape.has_text_frame:
-                for para in shape.text_frame.paragraphs:
-                    line = "".join(run.text for run in para.runs).strip()
-                    if line:
-                        chunks.append(line)
-            if getattr(shape, "has_table", False) and shape.has_table:
-                for row in shape.table.rows:
-                    cells = [c.text.strip() for c in row.cells if c.text.strip()]
-                    if cells:
-                        chunks.append(" | ".join(cells))
-        pages.append(ParsedPage(page_no=idx, text=normalize_ws("\n".join(chunks))))
+            chunks.extend(_pptx_shape_lines(shape))
+        chunks.extend(_pptx_diagram_texts(slide))
+        chunks.extend(_pptx_notes_lines(slide))
+        # unit_per_line=True：PPT 每个项目符号各自成段，避免多行合并导致公式误判
+        pages.append(ParsedPage(page_no=idx, text=normalize_ws("\n".join(chunks)), unit_per_line=True))
     return pages
 
 
@@ -234,8 +325,8 @@ def _split_paragraphs(pages: List[ParsedPage]) -> List[ParsedParagraph]:
             if not buffer:
                 buffer_start = line_start
             buffer += line_wo_kp
-            # 以句末标点收尾则视为段落结束；否则继续吸收下一行（处理 PDF 折行）
-            if line_wo_kp.endswith(tuple(SENT_END)) or is_formula(line_wo_kp):
+            # PPT 每行独立成段；文本/PDF 则以句末标点收尾（处理 PDF 折行）
+            if page.unit_per_line or line_wo_kp.endswith(tuple(SENT_END)) or is_formula(line_wo_kp):
                 flush(line_start + len(raw_line))
 
         if buffer:
