@@ -11,7 +11,8 @@ const isSample = courseId === 'physics';
 
 async function api(path, method = 'GET', data) {
   const options = {method, headers:{}};
-  if (path !== 'courses') {
+  // 课程管理接口（/api/courses…）与具体课程无关，不带 X-Course-Id 头。
+  if (!path.startsWith('courses')) {
     if (!courseId) throw new Error('请先选择课程');
     options.headers['X-Course-Id'] = courseId;
   }
@@ -424,29 +425,152 @@ function route() {
 }
 
 const courseUrl = id => '/?course=' + enc(id);
+
+// 使用指南：把三种常见用法和上手步骤讲清楚
+const GUIDE_SEEN = 'zhigui_guide_seen';
+function guide() {
+  const step = (no, title, ...items) =>
+    panel(row(el('span', 'step-no', no), heading(title)), ...items);
+  modal('使用指南', stack(
+    prose('知轨把课程资料变成一张可检索、可追问的知识网。它有三种常见用法：'),
+    step('1', '速查词典 · 卡壳时快速复盘',
+      hint('在课程里用「课程问答」提问，答案会标出教材原文出处，点一下即可定位到具体页段；'),
+      hint('也可以在「知识点」页按名称、编号、关键词或定义搜索，直接当词典用。')),
+    step('2', '查漏补缺 · 看清缺了哪块',
+      hint('把同一门课的多本教材 / 课件都导入，系统会自动抽取知识点并推断前置依赖；'),
+      hint('在「依赖图」上能看到哪些知识点没有出处、哪些前置被跳过，从而定位理解缺口。')),
+    step('3', '学习路径 · 从当前水平出发',
+      hint('在「学习路径」选一个目标知识点，系统按前置依赖排出学习顺序；'),
+      hint('标记已掌握的知识点，学习进度会随之更新。')),
+    panel(heading('三步上手'),
+      hint('① 新建课程 → ② 进入课程后到「资料与标注」上传 PDF / PPTX / TXT / Markdown → ③ 到「课程问答」提问或查看自动生成的知识点。'),
+      hint('提示：配置了大模型 Key 时抽取更准；已上传的旧资料需要重新上传，才会生成知识点与依赖图。')),
+    panel(heading('课程管理'),
+      hint('在「我的课程」可以搜索课程、按分类筛选、重命名或改分类；删除的课程会先进入回收站，可随时恢复或彻底删除。')),
+    row(button('开始使用', () => dialog.close(), 'primary end'))));
+}
+$('#guide').onclick = () => guide();
+function maybeGuide() {
+  try {
+    if (localStorage.getItem(GUIDE_SEEN)) return;
+    localStorage.setItem(GUIDE_SEEN, '1');
+  } catch {
+    return;
+  }
+  guide();
+}
+
+function editCourse(course) {
+  const name = field(course.name, {required:true});
+  const category = field(course.category || '', {placeholder:'如：数学 / 考研 / 自学', list:'category-options'});
+  modal(`编辑「${course.name}」`, form('保存', async () => {
+    const value = name.value.trim();
+    if (!value) throw new Error('请输入课程名称');
+    await api(`courses/${enc(course.id)}`, 'PATCH', {name:value, category:category.value.trim()});
+    dialog.close();
+    notify('课程已更新');
+    await refreshLibrary();
+  }, row(label('课程名称', name), label('分类', category))));
+  name.focus();
+}
+
 $('#create').onclick = () => {
   const input = field('', {required:true, placeholder:'输入课程名称'});
+  const category = field('', {placeholder:'可选，如：数学 / 考研 / 自学', list:'category-options'});
   modal('新建课程', form('创建并进入', async () => {
     const name = input.value.trim();
     if (!name) throw new Error('请输入课程名称');
-    const course = await api('courses', 'POST', {name});
+    const course = await api('courses', 'POST', {name, category:category.value.trim()});
     dialog.close();
     location.assign(courseUrl(course.id));
-  }, label('课程名称', input)));
+  }, row(label('课程名称', input), label('分类', category))));
   input.focus();
 };
 
-function library(courses) {
-  $('#library').hidden = false;
-  $('#total').textContent = `${courses.length} 门`;
-  for (const {id, name} of courses) {
-    const card = el('a', 'course panel stack',
-      row(el('span', 'initial', Array.from(name)[0]), id === 'physics' ? hint('示例课程') : null),
-      heading(name), el('span', 'enter', '进入课程 →'));
-    card.href = courseUrl(id);
-    $('#courses').append(card);
+function courseCard(course) {
+  const link = el('a', 'course panel stack',
+    row(el('span', 'initial', Array.from(course.name)[0]),
+      course.category ? el('span', 'tag', course.category) : null,
+      course.id === 'physics' && !course.deleted_at ? hint('示例课程') : null),
+    heading(course.name),
+    el('span', 'enter', course.deleted_at ? '已删除' : '进入课程 →'));
+  if (!course.deleted_at) link.href = courseUrl(course.id);
+
+  const actions = el('div', 'row card-actions');
+  if (course.deleted_at) {
+    actions.append(
+      button('恢复', async () => {
+        await api(`courses/${enc(course.id)}/restore`, 'POST');
+        notify(`已恢复「${course.name}」`);
+        await refreshLibrary();
+      }),
+      button('彻底删除', async () => {
+        if (!confirm(`彻底删除「${course.name}」及其全部资料？此操作不可恢复。`)) return;
+        await api(`courses/${enc(course.id)}/purge`, 'DELETE');
+        notify('已彻底删除');
+        await refreshLibrary();
+      }, 'danger'));
+  } else {
+    actions.append(button('重命名 / 分类', () => editCourse(course)));
+    if (course.id !== 'physics') actions.append(button('删除', async () => {
+      if (!confirm(`将「${course.name}」移入回收站？可在回收站恢复。`)) return;
+      await api(`courses/${enc(course.id)}`, 'DELETE');
+      notify(`「${course.name}」已移入回收站`);
+      await refreshLibrary();
+    }, 'danger'));
   }
-  if (!courses.length) $('#courses').append(panel('还没有课程。新建一门课程，就可以开始导入资料了。'));
+  return el('div', 'cell stack', link, actions);
+}
+
+let coursesActive = [], coursesDeleted = [], showTrash = false;
+
+function categoryOptions() {
+  const names = [...new Set([...coursesActive, ...coursesDeleted].map(c => c.category).filter(Boolean))].sort();
+  const select = $('#course-category');
+  const keep = select.value;
+  select.replaceChildren(new Option('全部分类', ''), ...names.map(n => new Option(n, n)));
+  if (names.includes(keep)) select.value = keep;
+  $('#category-options').replaceChildren(...names.map(n => el('option', '', n)));
+}
+
+function drawLibrary() {
+  const search = $('#course-search').value.trim().toLowerCase();
+  const category = $('#course-category').value;
+  $('#shelf-title').textContent = showTrash ? '回收站' : '全部课程';
+  $('#trash-toggle').textContent = showTrash ? '返回课程列表' : '回收站';
+  $('#trash-toggle').classList.toggle('done', showTrash);
+  $('#course-search').hidden = showTrash;
+  $('#course-category').hidden = showTrash;
+  const source = showTrash ? coursesDeleted : coursesActive;
+  const matches = source.filter(c => (!category || c.category === category) &&
+    `${c.name} ${c.category || ''}`.toLowerCase().includes(search));
+  $('#total').textContent = `${matches.length} 门`;
+  $('#courses').replaceChildren(...matches.map(courseCard));
+  if (!matches.length) $('#courses').append(panel(showTrash
+    ? '回收站是空的。删除的课程会先放到这里，可随时恢复。'
+    : '还没有课程。新建一门课程，就可以开始导入资料了。'));
+}
+
+async function refreshLibrary() {
+  [coursesActive, coursesDeleted] = await Promise.all([api('courses'), api('courses?deleted=true')]);
+  categoryOptions();
+  drawLibrary();
+}
+
+async function library(courses) {
+  $('#library').hidden = false;
+  $('#course-search').oninput = drawLibrary;
+  $('#course-category').onchange = drawLibrary;
+  $('#trash-toggle').onclick = () => {
+    showTrash = !showTrash;
+    $('#course-search').value = '';
+    drawLibrary();
+  };
+  coursesActive = courses;
+  coursesDeleted = await api('courses?deleted=true');
+  categoryOptions();
+  drawLibrary();
+  maybeGuide();
 }
 
 async function start() {

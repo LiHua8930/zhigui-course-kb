@@ -1,6 +1,8 @@
 """HTTP API 路由。"""
 from __future__ import annotations
 
+import shutil
+import sqlite3
 from pathlib import Path
 from typing import List, Optional
 
@@ -29,12 +31,34 @@ router = APIRouter(prefix="/api")
 
 class CourseIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
+    category: str = Field(default='', max_length=40)
+
+
+class CoursePatch(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=80)
+    category: Optional[str] = Field(default=None, max_length=40)
+
+
+COURSE_FIELDS = 'id,name,category,deleted_at,created_at'
 
 
 @router.get('/courses')
-def courses():
+def courses(
+    deleted: bool = False,
+    q: Optional[str] = None,
+    category: Optional[str] = None,
+) -> List[dict]:
+    sql = f'SELECT {COURSE_FIELDS} FROM courses WHERE deleted_at IS {"NOT " if deleted else ""}NULL'
+    params: List[str] = []
+    if q:
+        sql += ' AND name LIKE ?'
+        params.append(f'%{q}%')
+    if category:
+        sql += ' AND category = ?'
+        params.append(category)
+    sql += ' ORDER BY rowid DESC'
     with db.get_conn(get_settings().db_path) as conn:
-        return [dict(row) for row in conn.execute('SELECT id,name FROM courses ORDER BY rowid DESC')]
+        return [dict(row) for row in conn.execute(sql, params)]
 
 
 @router.post('/courses', status_code=201)
@@ -45,11 +69,86 @@ def create_course(payload: CourseIn):
         raise HTTPException(422, '请输入课程名称')
     course_id = uuid4().hex
     with db.get_conn(get_settings().db_path) as conn:
-        row = conn.execute('INSERT OR IGNORE INTO courses(id,name) VALUES (?,?) RETURNING id', (course_id, name)).fetchone()
+        row = conn.execute(
+            f'INSERT OR IGNORE INTO courses(id,name,category,created_at)'
+            f' VALUES (?,?,?,datetime(\'now\')) RETURNING {COURSE_FIELDS}',
+            (course_id, name, payload.category.strip()),
+        ).fetchone()
         if not row:
             raise HTTPException(409, '已有同名课程，请直接打开或换个名称')
         db.init_db(db.course_dir(course_id) / 'app.db')
-    return {'id': course_id, 'name': name}
+    return dict(row)
+
+
+@router.patch('/courses/{course_id}')
+def update_course(course_id: str, payload: CoursePatch) -> dict:
+    sets: List[str] = []
+    params: List[str] = []
+    if payload.name is not None:
+        name = payload.name.strip()
+        if not name:
+            raise HTTPException(422, '请输入课程名称')
+        sets.append('name = ?')
+        params.append(name)
+    if payload.category is not None:
+        sets.append('category = ?')
+        params.append(payload.category.strip())
+    if not sets:
+        raise HTTPException(422, '没有需要修改的内容')
+    params.append(course_id)
+    with db.get_conn(get_settings().db_path) as conn:
+        try:
+            row = conn.execute(
+                f"UPDATE courses SET {', '.join(sets)} WHERE id = ? AND deleted_at IS NULL"
+                f" RETURNING {COURSE_FIELDS}",
+                params,
+            ).fetchone()
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, '已有同名课程，请换个名称')
+        if not row:
+            raise HTTPException(404, '课程不存在')
+    return dict(row)
+
+
+@router.delete('/courses/{course_id}')
+def delete_course(course_id: str) -> dict:
+    if course_id == 'physics':
+        raise HTTPException(403, '示例课程不可删除')
+    with db.get_conn(get_settings().db_path) as conn:
+        row = conn.execute(
+            "UPDATE courses SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL RETURNING id",
+            (course_id,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, '课程不存在或已在回收站')
+    return {'status': 'deleted', 'id': course_id}
+
+
+@router.post('/courses/{course_id}/restore')
+def restore_course(course_id: str) -> dict:
+    with db.get_conn(get_settings().db_path) as conn:
+        row = conn.execute(
+            'UPDATE courses SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL RETURNING id',
+            (course_id,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, '该课程不在回收站')
+    return {'status': 'restored', 'id': course_id}
+
+
+@router.delete('/courses/{course_id}/purge')
+def purge_course(course_id: str) -> dict:
+    if course_id == 'physics':
+        raise HTTPException(403, '示例课程不可删除')
+    with db.get_conn(get_settings().db_path) as conn:
+        row = conn.execute(
+            'DELETE FROM courses WHERE id = ? AND deleted_at IS NOT NULL RETURNING id',
+            (course_id,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, '请先将课程移入回收站再彻底删除')
+    shutil.rmtree(db.course_dir(course_id), ignore_errors=True)
+    return {'status': 'purged', 'id': course_id}
 
 
 # --------------------------------------------------------------------------

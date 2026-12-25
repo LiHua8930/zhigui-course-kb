@@ -13,6 +13,7 @@
   <header><div class="wrap row">
     <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#12685e"/><path d="M10 11q5-2 10 2 5-4 10-2v17q-5-2-10 2-5-4-10-2zM20 13v17" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>知轨 <small id="course-name">课程知识库</small></a>
     <a id="back" href="/" hidden>← 全部课程</a>
+    <button id="guide" type="button">使用指南</button>
     <nav aria-label="课程导航" hidden><a href="#ask">课程问答</a><a href="#path">学习路径</a><a href="#points">知识点</a><a href="#graph">依赖图</a><a href="#docs">资料与标注</a><a href="#eval">评测</a></nav>
   </div></header>
   <main class="wrap">
@@ -22,7 +23,12 @@
         <div><small>知轨　/　课程知识库</small><h1>我的课程</h1><p>选择一门课程，继续提问、查阅资料或规划学习路径。</p></div>
         <button id="create" class="primary">＋ 新建课程</button>
       </div>
-      <div class="row shelf"><h2>全部课程</h2><small id="total"></small></div>
+      <div class="row shelf"><h2 id="shelf-title">全部课程</h2><small id="total"></small></div>
+      <div class="row tools">
+        <input id="course-search" type="search" placeholder="搜索课程名称或分类…" aria-label="搜索课程">
+        <select id="course-category" aria-label="按分类筛选"><option value="">全部分类</option></select>
+        <button id="trash-toggle" type="button" class="end">回收站</button>
+      </div>
       <div id="courses" class="grid"></div>
     </section>
     <section id="home" hidden>
@@ -39,6 +45,7 @@
     <noscript>请启用 JavaScript 后使用课程知识库。</noscript>
   </main>
   <dialog aria-labelledby="modal-title"><div class="row"><h2 id="modal-title"></h2><button id="close" aria-label="关闭">关闭</button></div><div id="body"></div></dialog>
+  <datalist id="category-options"></datalist>
   <div id="notice" role="status" hidden></div>
 </body>
 </html>

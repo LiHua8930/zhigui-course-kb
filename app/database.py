@@ -131,6 +131,29 @@ CREATE TABLE IF NOT EXISTS meta (
 """
 
 
+COURSES_SCHEMA = (
+    "CREATE TABLE IF NOT EXISTS courses ("
+    " id TEXT PRIMARY KEY,"
+    " name TEXT NOT NULL UNIQUE COLLATE NOCASE,"
+    " category TEXT DEFAULT '',"
+    " deleted_at TEXT,"
+    " created_at TEXT)"
+)
+
+
+def init_courses(conn: sqlite3.Connection) -> None:
+    """建课程表并兼容旧库补齐新增列（分类 / 软删除 / 创建时间）。"""
+    conn.execute(COURSES_SCHEMA)
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(courses)")}
+    for column, ddl in (("category", "TEXT DEFAULT ''"), ("deleted_at", "TEXT"), ("created_at", "TEXT")):
+        if column not in columns:
+            conn.execute(f"ALTER TABLE courses ADD COLUMN {column} {ddl}")
+    conn.execute(
+        "INSERT OR IGNORE INTO courses(id,name,category,created_at)"
+        " VALUES ('physics','高中物理','示例',datetime('now'))"
+    )
+
+
 course_context = ContextVar('course_id', default='physics')
 
 

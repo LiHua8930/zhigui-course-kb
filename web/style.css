@@ -30,6 +30,15 @@ small,.muted{color:var(--muted);font-size:13px}
 #empty{border-top:1px solid #ffffff38;margin-top:26px;padding-top:22px}
 #empty a{margin-top:16px}
 .shelf{margin:32px 0 16px}
+#guide{padding:8px 15px;background:var(--mint);border-color:transparent;color:var(--teal)}
+.tools{margin-bottom:18px}
+.tools input{flex:1 1 220px}
+.tools select{flex:0 1 180px}
+.cell{gap:8px}
+.card-actions{justify-content:flex-end;gap:8px}
+.card-actions button{padding:6px 12px}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--mint);color:var(--teal);font-weight:600}
+.step-no{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:white;font-weight:700;font-size:15px}
 #courses{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));align-items:stretch}
 #courses>.panel:only-child:not(.course){grid-column:1/-1}
 .course{color:var(--ink);grid-template-rows:auto 1fr auto;transition:box-shadow .18s,border-color .18s}

@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .api import router
 from .config import get_settings
-from .database import init_db, get_conn, course_context
+from .database import init_db, init_courses, get_conn, course_context
 from .seed import ensure_seeded
 
 
@@ -18,8 +18,7 @@ from .seed import ensure_seeded
 async def lifespan(app: FastAPI):
     init_db()
     with get_conn() as conn:
-        conn.execute('CREATE TABLE IF NOT EXISTS courses (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE)')
-        conn.execute("INSERT OR IGNORE INTO courses VALUES ('physics', '高中物理')")
+        init_courses(conn)
     try:
         ensure_seeded()
     except Exception as exc:  # 种子装载失败不阻断启动（可由 /api/seed 手动触发）
@@ -37,7 +36,9 @@ def create_app() -> FastAPI:
         course_id = request.headers.get('X-Course-Id', 'physics')
         if course_id != 'physics':
             with get_conn(settings.db_path) as conn:
-                found = conn.execute('SELECT 1 FROM courses WHERE id=?', (course_id,)).fetchone()
+                found = conn.execute(
+                    'SELECT 1 FROM courses WHERE id=? AND deleted_at IS NULL', (course_id,)
+                ).fetchone()
             if not found:
                 return JSONResponse({'detail': '课程不存在，请重新选择'}, status_code=404)
         token = course_context.set(course_id)
