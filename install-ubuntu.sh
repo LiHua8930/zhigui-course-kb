@@ -17,7 +17,8 @@ paths:
   seed_dir: data/seed
 YAML
 python3 -m venv "$base/venv"
-"$base/venv/bin/python" -m pip install --index-url https://mirrors.aliyun.com/pypi/simple/ --only-binary=:all: -r requirements.txt
+grep -v '^pywebview' requirements.txt > "$base/requirements-server.txt"
+"$base/venv/bin/python" -m pip install --index-url https://mirrors.aliyun.com/pypi/simple/ --only-binary=:all: -r "$base/requirements-server.txt"
 cat > /etc/systemd/system/zhigui.service <<'UNIT'
 [Unit]
 Description=Zhigui course knowledge base
@@ -27,7 +28,7 @@ User=zhigui
 Group=zhigui
 WorkingDirectory=/opt/zhigui
 Environment=CKB_LLM_PROVIDER=extractive CKB_EMBED_PROVIDER=hash OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-ExecStart=/opt/zhigui/venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8018 --no-access-log
+ExecStart=/opt/zhigui/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8018 --no-access-log
 Restart=on-failure
 RestartSec=5
 PrivateTmp=true
@@ -47,7 +48,7 @@ for i in {1..30}; do
     echo
     curl -fsS --max-time 5 http://127.0.0.1:8018/api/stats
     echo
-    echo 'ZHIGUI_OK (local only)'
+    echo 'ZHIGUI_OK'
     exit 0
   fi
   sleep 1

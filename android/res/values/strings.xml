@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">知轨课程知识库</string>
+    <string name="server_hint">留空 = 使用离线内置版</string>
+    <string name="server_title">设置服务器地址</string>
+    <string name="server_message">填写服务地址可联网使用完整功能（如 http://8.138.43.192:8018）；留空则使用离线内置版。</string>
+</resources>
