@@ -9,10 +9,30 @@ const percent = n => n == null ? '—' : `${(n * 100).toFixed(1)}%`;
 const courseId = new URLSearchParams(location.search).get('course');
 const isSample = courseId === 'physics';
 
+const TOKEN_KEY = 'zhigui_token';
+let token = '';
+let me = null;
+try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch { token = ''; }
+
+function saveToken(value) {
+  token = value || '';
+  try { value ? localStorage.setItem(TOKEN_KEY, value) : localStorage.removeItem(TOKEN_KEY); } catch { /* 隐私模式下忽略 */ }
+}
+
+// 未登录或登录失效时切换到登录页
+function showLogin(message) {
+  for (const id of ['#library', '#home', '#view', '#nav', '#back', '#who', '#logout']) $(id).hidden = true;
+  $('#status').hidden = true;
+  $('#auth').hidden = false;
+  if (message) notify(message);
+  $('#auth-username')?.focus();
+}
+
 async function api(path, method = 'GET', data) {
   const options = {method, headers:{}};
+  if (token) options.headers['Authorization'] = 'Bearer ' + token;
   // 课程管理接口（/api/courses…）与具体课程无关，不带 X-Course-Id 头。
-  if (!path.startsWith('courses')) {
+  if (!path.startsWith('courses') && !path.startsWith('auth/')) {
     if (!courseId) throw new Error('请先选择课程');
     options.headers['X-Course-Id'] = courseId;
   }
@@ -23,6 +43,13 @@ async function api(path, method = 'GET', data) {
   }
   const response = await fetch('/api/' + path, options);
   const result = await response.json().catch(() => null);
+  if (response.status === 401) {
+    saveToken('');
+    me = null;
+    // auth/me 未授权即为「尚未登录」，直接回到登录页；其他接口则是登录态失效。
+    showLogin(path === 'auth/me' ? '' : '登录状态已失效，请重新登录');
+    throw new Error('请先登录');
+  }
   if (!response.ok || result == null) {
     const detail = result?.detail;
     throw new Error(Array.isArray(detail) ? detail.map(e => e.msg).join('；') : detail || `请求失败 (${response.status})`);
@@ -424,6 +451,45 @@ function route() {
   window.scrollTo(0, 0);
 }
 
+// 账号：登录 / 注册 / 游客
+let authMode = 'login';
+function setAuthMode(next) {
+  authMode = next;
+  $('#tab-login').classList.toggle('done', next === 'login');
+  $('#tab-register').classList.toggle('done', next === 'register');
+  $('#auth-submit').textContent = next === 'login' ? '登录' : '注册并进入';
+  $('#auth-password').setAttribute('autocomplete', next === 'login' ? 'current-password' : 'new-password');
+}
+$('#tab-login').onclick = () => setAuthMode('login');
+$('#tab-register').onclick = () => setAuthMode('register');
+
+function afterAuth(result) {
+  saveToken(result.token);
+  me = result.user;
+  location.assign('/'); // 回到课程列表，带上最新登录态
+}
+
+$('#auth-form').onsubmit = event => {
+  event.preventDefault();
+  run($('#auth-submit'), async () => {
+    const username = $('#auth-username').value.trim();
+    const password = $('#auth-password').value;
+    if (!username || !password) throw new Error('请输入用户名和密码');
+    if (authMode === 'login') afterAuth(await api('auth/login', 'POST', {username, password}));
+    else afterAuth(await api('auth/register', 'POST', {username, password}));
+  });
+};
+
+$('#auth-guest').onclick = () => run($('#auth-guest'), async () => {
+  afterAuth(await api('auth/guest', 'POST'));
+});
+
+$('#logout').onclick = () => {
+  saveToken('');
+  me = null;
+  location.assign('/');
+};
+
 const courseUrl = id => '/?course=' + enc(id);
 
 // 使用指南：把三种常见用法和上手步骤讲清楚
@@ -488,10 +554,12 @@ $('#create').onclick = () => {
 };
 
 function courseCard(course) {
+  // owner_id 为空表示公共课程（内置示例），所有用户可见但只读。
+  const isPublic = !course.owner_id;
   const link = el('a', 'course panel stack',
     row(el('span', 'initial', Array.from(course.name)[0]),
       course.category ? el('span', 'tag', course.category) : null,
-      course.id === 'physics' && !course.deleted_at ? hint('示例课程') : null),
+      isPublic ? hint(course.id === 'physics' ? '示例课程' : '公共课程') : null),
     heading(course.name),
     el('span', 'enter', course.deleted_at ? '已删除' : '进入课程 →'));
   if (!course.deleted_at) link.href = courseUrl(course.id);
@@ -510,14 +578,14 @@ function courseCard(course) {
         notify('已彻底删除');
         await refreshLibrary();
       }, 'danger'));
-  } else {
-    actions.append(button('重命名 / 分类', () => editCourse(course)));
-    if (course.id !== 'physics') actions.append(button('删除', async () => {
-      if (!confirm(`将「${course.name}」移入回收站？可在回收站恢复。`)) return;
-      await api(`courses/${enc(course.id)}`, 'DELETE');
-      notify(`「${course.name}」已移入回收站`);
-      await refreshLibrary();
-    }, 'danger'));
+  } else if (!isPublic) {
+    actions.append(button('重命名 / 分类', () => editCourse(course)),
+      button('删除', async () => {
+        if (!confirm(`将「${course.name}」移入回收站？可在回收站恢复。`)) return;
+        await api(`courses/${enc(course.id)}`, 'DELETE');
+        notify(`「${course.name}」已移入回收站`);
+        await refreshLibrary();
+      }, 'danger'));
   }
   return el('div', 'cell stack', link, actions);
 }
@@ -574,6 +642,12 @@ async function library(courses) {
 }
 
 async function start() {
+  $('#auth').hidden = true;
+  const session = await api('auth/me'); // 未登录时 401，已由 api() 切到登录页
+  me = session.user;
+  $('#who').hidden = false;
+  $('#who').textContent = me.is_guest ? '游客' : me.username;
+  $('#logout').hidden = false;
   $('#back').hidden = !courseId;
   const courses = await api('courses');
   $('#status').hidden = true;
@@ -586,11 +660,12 @@ async function start() {
   document.title = `知轨 · ${course.name}`;
   $('#course-name').textContent = course.name;
   if (!isSample) $('nav a[href="#eval"]').textContent = '对照实验';
-  $('nav').hidden = false;
+  $('#nav').hidden = false;
   window.addEventListener('hashchange', route);
   route();
 }
 start().catch(error => {
+  if (error.message === '请先登录') return; // 登录页已由 showLogin 呈现
   $('#status').hidden = false;
   $('#status').replaceChildren(error.message, ' ', button('重新加载', () => location.reload()));
 });

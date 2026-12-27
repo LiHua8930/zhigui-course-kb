@@ -9,6 +9,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Body, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 
+from .. import auth
 from .. import database as db
 from ..config import get_settings
 from ..evaluation import compare_experiment, evaluate
@@ -29,6 +30,55 @@ from ..seed import load_test_questions, seed_all
 router = APIRouter(prefix="/api")
 
 
+# --------------------------------------------------------------------------
+# 账号：注册 / 登录 / 游客 / 当前用户
+# --------------------------------------------------------------------------
+class Credentials(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+
+
+@router.post('/auth/register', status_code=201)
+def auth_register(payload: Credentials) -> dict:
+    username, password = payload.username.strip(), payload.password
+    try:
+        auth.validate_credentials(username, password)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    try:
+        current = db.current_user_id()
+        # 已用游客身份浏览过时，注册会原地升级该账号，已有课程与资料全部保留。
+        user = auth.upgrade_guest(current, username, password) if current else auth.create_user(username, password)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc))
+    return {'token': auth.make_token(user['id']), 'user': user}
+
+
+@router.post('/auth/login')
+def auth_login(payload: Credentials) -> dict:
+    user = auth.authenticate(payload.username.strip(), payload.password)
+    if not user:
+        raise HTTPException(401, '用户名或密码不正确')
+    return {'token': auth.make_token(user['id']), 'user': user}
+
+
+@router.post('/auth/guest', status_code=201)
+def auth_guest() -> dict:
+    user = auth.create_user(None, None, is_guest=True)
+    return {'token': auth.make_token(user['id'], is_guest=True), 'user': user}
+
+
+@router.get('/auth/me')
+def auth_me() -> dict:
+    user = auth.get_user(db.current_user_id())
+    if not user:
+        raise HTTPException(401, '登录已失效，请重新登录')
+    return {'user': user}
+
+
+# --------------------------------------------------------------------------
+# 课程
+# --------------------------------------------------------------------------
 class CourseIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     category: str = Field(default='', max_length=40)
@@ -39,7 +89,19 @@ class CoursePatch(BaseModel):
     category: Optional[str] = Field(default=None, max_length=40)
 
 
-COURSE_FIELDS = 'id,name,category,deleted_at,created_at'
+COURSE_FIELDS = 'id,name,category,deleted_at,created_at,owner_id'
+
+
+def _require_owned(course_id: str) -> None:
+    """只有课程的创建者才能改名 / 删除；公共课程与他人课程一律拒绝。"""
+    if course_id == 'physics':
+        raise HTTPException(403, '示例课程不可修改')
+    with db.get_conn(get_settings().db_path) as conn:
+        row = conn.execute('SELECT owner_id FROM courses WHERE id = ?', (course_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, '课程不存在')
+    if row['owner_id'] != db.current_user_id():
+        raise HTTPException(403, '只能管理自己创建的课程')
 
 
 @router.get('/courses')
@@ -48,8 +110,13 @@ def courses(
     q: Optional[str] = None,
     category: Optional[str] = None,
 ) -> List[dict]:
-    sql = f'SELECT {COURSE_FIELDS} FROM courses WHERE deleted_at IS {"NOT " if deleted else ""}NULL'
-    params: List[str] = []
+    # 只返回自己的课程，外加公共示例课程（owner_id 为空）。
+    sql = (
+        f'SELECT {COURSE_FIELDS} FROM courses'
+        f' WHERE deleted_at IS {"NOT " if deleted else ""}NULL'
+        f' AND (owner_id = ? OR owner_id IS NULL)'
+    )
+    params: List[str] = [db.current_user_id()]
     if q:
         sql += ' AND name LIKE ?'
         params.append(f'%{q}%')
@@ -70,18 +137,19 @@ def create_course(payload: CourseIn):
     course_id = uuid4().hex
     with db.get_conn(get_settings().db_path) as conn:
         row = conn.execute(
-            f'INSERT OR IGNORE INTO courses(id,name,category,created_at)'
-            f' VALUES (?,?,?,datetime(\'now\')) RETURNING {COURSE_FIELDS}',
-            (course_id, name, payload.category.strip()),
+            f'INSERT OR IGNORE INTO courses(id,name,category,created_at,owner_id)'
+            f' VALUES (?,?,?,datetime(\'now\'),?) RETURNING {COURSE_FIELDS}',
+            (course_id, name, payload.category.strip(), db.current_user_id()),
         ).fetchone()
         if not row:
-            raise HTTPException(409, '已有同名课程，请直接打开或换个名称')
+            raise HTTPException(409, '你已有同名课程，请直接打开或换个名称')
         db.init_db(db.course_dir(course_id) / 'app.db')
     return dict(row)
 
 
 @router.patch('/courses/{course_id}')
 def update_course(course_id: str, payload: CoursePatch) -> dict:
+    _require_owned(course_id)
     sets: List[str] = []
     params: List[str] = []
     if payload.name is not None:
@@ -112,12 +180,12 @@ def update_course(course_id: str, payload: CoursePatch) -> dict:
 
 @router.delete('/courses/{course_id}')
 def delete_course(course_id: str) -> dict:
-    if course_id == 'physics':
-        raise HTTPException(403, '示例课程不可删除')
+    _require_owned(course_id)
     with db.get_conn(get_settings().db_path) as conn:
         row = conn.execute(
-            "UPDATE courses SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL RETURNING id",
-            (course_id,),
+            "UPDATE courses SET deleted_at = datetime('now')"
+            " WHERE id = ? AND owner_id = ? AND deleted_at IS NULL RETURNING id",
+            (course_id, db.current_user_id()),
         ).fetchone()
         if not row:
             raise HTTPException(404, '课程不存在或已在回收站')
@@ -126,10 +194,12 @@ def delete_course(course_id: str) -> dict:
 
 @router.post('/courses/{course_id}/restore')
 def restore_course(course_id: str) -> dict:
+    _require_owned(course_id)
     with db.get_conn(get_settings().db_path) as conn:
         row = conn.execute(
-            'UPDATE courses SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL RETURNING id',
-            (course_id,),
+            'UPDATE courses SET deleted_at = NULL'
+            ' WHERE id = ? AND owner_id = ? AND deleted_at IS NOT NULL RETURNING id',
+            (course_id, db.current_user_id()),
         ).fetchone()
         if not row:
             raise HTTPException(404, '该课程不在回收站')
@@ -138,12 +208,11 @@ def restore_course(course_id: str) -> dict:
 
 @router.delete('/courses/{course_id}/purge')
 def purge_course(course_id: str) -> dict:
-    if course_id == 'physics':
-        raise HTTPException(403, '示例课程不可删除')
+    _require_owned(course_id)
     with db.get_conn(get_settings().db_path) as conn:
         row = conn.execute(
-            'DELETE FROM courses WHERE id = ? AND deleted_at IS NOT NULL RETURNING id',
-            (course_id,),
+            'DELETE FROM courses WHERE id = ? AND owner_id = ? AND deleted_at IS NOT NULL RETURNING id',
+            (course_id, db.current_user_id()),
         ).fetchone()
         if not row:
             raise HTTPException(404, '请先将课程移入回收站再彻底删除')

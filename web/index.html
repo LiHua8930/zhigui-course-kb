@@ -14,10 +14,34 @@
     <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#12685e"/><path d="M10 11q5-2 10 2 5-4 10-2v17q-5-2-10 2-5-4-10-2zM20 13v17" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>知轨 <small id="course-name">课程知识库</small></a>
     <a id="back" href="/" hidden>← 全部课程</a>
     <button id="guide" type="button">使用指南</button>
-    <nav aria-label="课程导航" hidden><a href="#ask">课程问答</a><a href="#path">学习路径</a><a href="#points">知识点</a><a href="#graph">依赖图</a><a href="#docs">资料与标注</a><a href="#eval">评测</a></nav>
+    <span id="who" class="tag" hidden></span>
+    <button id="logout" type="button" hidden>退出登录</button>
+    <nav id="nav" aria-label="课程导航" hidden><a href="#ask">课程问答</a><a href="#path">学习路径</a><a href="#points">知识点</a><a href="#graph">依赖图</a><a href="#docs">资料与标注</a><a href="#eval">评测</a></nav>
   </div></header>
   <main class="wrap">
     <p id="status" role="status">正在加载课程…</p>
+    <section id="auth" hidden>
+      <div class="hero">
+        <small>知轨　/　课程知识库</small>
+        <h1>登录知轨</h1>
+        <p>登录后，你的课程与上传的资料只有自己可见，其他用户无法查看。</p>
+      </div>
+      <div class="panel stack">
+        <div class="row tabs">
+          <button id="tab-login" type="button" class="done">登录</button>
+          <button id="tab-register" type="button">注册</button>
+        </div>
+        <form id="auth-form" class="stack">
+          <label>用户名<input id="auth-username" autocomplete="username" maxlength="32" required></label>
+          <label>密码<input id="auth-password" type="password" autocomplete="current-password" required></label>
+          <div class="row">
+            <button id="auth-submit" class="primary" type="submit">登录</button>
+            <button id="auth-guest" type="button" class="end">以游客身份进入</button>
+          </div>
+        </form>
+        <small id="auth-hint">用户名 3–32 位，可用字母、数字、下划线或中文；密码至少 6 位。游客身份的数据会保留，注册后自动升级为正式账号。</small>
+      </div>
+    </section>
     <section id="library" hidden>
       <div class="hero row">
         <div><small>知轨　/　课程知识库</small><h1>我的课程</h1><p>选择一门课程，继续提问、查阅资料或规划学习路径。</p></div>

@@ -128,26 +128,59 @@ CREATE TABLE IF NOT EXISTS meta (
     key   TEXT PRIMARY KEY,
     value TEXT
 );
+
+CREATE TABLE IF NOT EXISTS users (
+    id            TEXT PRIMARY KEY,
+    username      TEXT UNIQUE COLLATE NOCASE,
+    password_hash TEXT,
+    salt          TEXT,
+    is_guest      INTEGER DEFAULT 0,
+    created_at    TEXT,
+    last_seen_at  TEXT
+);
 """
 
 
 COURSES_SCHEMA = (
     "CREATE TABLE IF NOT EXISTS courses ("
     " id TEXT PRIMARY KEY,"
-    " name TEXT NOT NULL UNIQUE COLLATE NOCASE,"
+    " name TEXT NOT NULL COLLATE NOCASE,"
     " category TEXT DEFAULT '',"
     " deleted_at TEXT,"
-    " created_at TEXT)"
+    " created_at TEXT,"
+    " owner_id TEXT)"
 )
 
 
 def init_courses(conn: sqlite3.Connection) -> None:
-    """建课程表并兼容旧库补齐新增列（分类 / 软删除 / 创建时间）。"""
+    """建课程表；兼容旧库补齐新增列，并把「课程名全局唯一」收敛为「同一用户内唯一」。"""
     conn.execute(COURSES_SCHEMA)
     columns = {row[1] for row in conn.execute("PRAGMA table_info(courses)")}
-    for column, ddl in (("category", "TEXT DEFAULT ''"), ("deleted_at", "TEXT"), ("created_at", "TEXT")):
+    for column, ddl in (
+        ("category", "TEXT DEFAULT ''"),
+        ("deleted_at", "TEXT"),
+        ("created_at", "TEXT"),
+        ("owner_id", "TEXT"),
+    ):
         if column not in columns:
             conn.execute(f"ALTER TABLE courses ADD COLUMN {column} {ddl}")
+    definition = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='courses'"
+    ).fetchone()
+    if definition and 'UNIQUE' in definition[0].upper():
+        # 旧库把课程名设成全局唯一，多用户会互相占用名称；重建为「同用户内唯一」。
+        conn.execute("DROP TABLE IF EXISTS courses_legacy")
+        conn.execute("ALTER TABLE courses RENAME TO courses_legacy")
+        conn.execute(COURSES_SCHEMA)
+        conn.execute(
+            "INSERT INTO courses(id,name,category,deleted_at,created_at,owner_id)"
+            " SELECT id,name,category,deleted_at,created_at,owner_id FROM courses_legacy"
+        )
+        conn.execute("DROP TABLE courses_legacy")
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_courses_owner_name"
+        " ON courses(owner_id, name COLLATE NOCASE)"
+    )
     conn.execute(
         "INSERT OR IGNORE INTO courses(id,name,category,created_at)"
         " VALUES ('physics','高中物理','示例',datetime('now'))"
@@ -155,10 +188,16 @@ def init_courses(conn: sqlite3.Connection) -> None:
 
 
 course_context = ContextVar('course_id', default='physics')
+user_context = ContextVar('user_id', default=None)
 
 
 def current_course_id() -> str:
     return course_context.get()
+
+
+def current_user_id() -> Optional[str]:
+    """当前请求的登录用户 id；未登录为 None。"""
+    return user_context.get()
 
 
 def course_dir(course_id: str) -> Path:
