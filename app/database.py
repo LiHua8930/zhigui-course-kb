@@ -186,6 +186,14 @@ def init_courses(conn: sqlite3.Connection) -> None:
         "INSERT OR IGNORE INTO courses(id,name,category,created_at)"
         " VALUES ('physics','高中物理','示例',datetime('now'))"
     )
+    # 公共课程不能真删（会影响所有人），但每个用户可以把它从自己的列表里移除。
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS hidden_courses ("
+        " user_id TEXT NOT NULL,"
+        " course_id TEXT NOT NULL,"
+        " created_at TEXT,"
+        " PRIMARY KEY (user_id, course_id))"
+    )
 
 
 course_context = ContextVar('course_id', default='physics')

@@ -110,9 +110,22 @@ def _require_owned(course_id: str) -> None:
 @router.get('/courses')
 def courses(
     deleted: bool = False,
+    hidden: bool = False,
     q: Optional[str] = None,
     category: Optional[str] = None,
 ) -> List[dict]:
+    if hidden:
+        # 自己移除掉的公共课程，可在「回收站」里恢复显示。
+        with db.get_conn(get_settings().db_path) as conn:
+            rows = conn.execute(
+                f'SELECT {COURSE_FIELDS} FROM courses'
+                ' WHERE owner_id IS NULL AND id IN'
+                ' (SELECT course_id FROM hidden_courses WHERE user_id = ?)'
+                ' ORDER BY rowid DESC',
+                (db.current_user_id(),),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     # 只返回自己的课程，外加公共示例课程（owner_id 为空）。
     sql = (
         f'SELECT {COURSE_FIELDS} FROM courses'
@@ -120,6 +133,9 @@ def courses(
         f' AND (owner_id = ? OR owner_id IS NULL)'
     )
     params: List[str] = [db.current_user_id()]
+    if not deleted:
+        sql += ' AND id NOT IN (SELECT course_id FROM hidden_courses WHERE user_id = ?)'
+        params.append(db.current_user_id())
     if q:
         sql += ' AND name LIKE ?'
         params.append(f'%{q}%')
@@ -220,6 +236,34 @@ def purge_course(course_id: str) -> dict:
             raise HTTPException(404, '请先将课程移入回收站再彻底删除')
     shutil.rmtree(db.course_dir(course_id), ignore_errors=True)
     return {'status': 'purged', 'id': course_id}
+
+
+@router.post('/courses/{course_id}/hide')
+def hide_course(course_id: str) -> dict:
+    """把公共课程从自己的列表里移除：课程本身还在，只是我不再看到它。"""
+    with db.get_conn(get_settings().db_path) as conn:
+        row = conn.execute('SELECT owner_id FROM courses WHERE id = ?', (course_id,)).fetchone()
+        if row is None or row['owner_id'] is not None:
+            raise HTTPException(422, '只能移除公共课程，自己创建的课程请用删除')
+        conn.execute(
+            "INSERT OR IGNORE INTO hidden_courses(user_id, course_id, created_at)"
+            " VALUES (?,?,datetime('now'))",
+            (db.current_user_id(), course_id),
+        )
+    return {'status': 'hidden', 'id': course_id}
+
+
+@router.delete('/courses/{course_id}/hide')
+def unhide_course(course_id: str) -> dict:
+    """恢复显示被自己移除的公共课程。"""
+    with db.get_conn(get_settings().db_path) as conn:
+        row = conn.execute(
+            'DELETE FROM hidden_courses WHERE user_id = ? AND course_id = ? RETURNING course_id',
+            (db.current_user_id(), course_id),
+        ).fetchone()
+    if not row:
+        raise HTTPException(404, '该课程不在你移除的列表里')
+    return {'status': 'shown', 'id': course_id}
 
 
 # --------------------------------------------------------------------------

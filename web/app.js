@@ -524,7 +524,9 @@ function guide() {
       hint('① 新建课程 → ② 进入课程后到「资料与标注」上传 PDF / PPTX / TXT / Markdown → ③ 到「课程问答」提问或查看自动生成的知识点。'),
       hint('提示：配置了大模型 Key 时抽取更准；已上传的旧资料需要重新上传，才会生成知识点与依赖图。')),
     panel(heading('课程管理'),
-      hint('在「我的课程」可以搜索课程、按分类筛选、重命名或改分类；删除的课程会先进入回收站，可随时恢复或彻底删除。')),
+      hint('在「我的课程」可以搜索课程、按分类筛选、重命名或改分类；删除的课程会先进回收站，可随时恢复或彻底删除。')),
+    panel(heading('不想要的课程'),
+      hint('自己创建的课程可以「删除」进回收站；公共课程删不掉（会影响所有人），但可以「移除」——只是从你的列表里消失，随时能在回收站里恢复显示。')),
     panel(heading('云空间'),
       hint('注册后有 100 MB 云空间，「资料与标注」页能看到实时用量；游客不能上传资料。'),
       hint('上传后只保留解析出的文本与知识点，原始文件不会留在服务器上，因此同样的额度可以装下更多资料。')),
@@ -593,7 +595,21 @@ function courseCard(course) {
         notify('已彻底删除');
         await refreshLibrary();
       }, 'danger'));
-  } else if (!isPublic) {
+  } else if (course.hidden) {
+    actions.append(button('恢复显示', async () => {
+      await api(`courses/${enc(course.id)}/hide`, 'DELETE');
+      notify(`「${course.name}」已回到你的课程列表`);
+      await refreshLibrary();
+    }));
+  } else if (isPublic) {
+    // 公共课程删不掉（会影响所有人），只能从自己的列表里移除。
+    actions.append(button('移除', async () => {
+      if (!confirm(`从你的列表移除「${course.name}」？它对其他用户依然可见，可在「回收站」里恢复显示。`)) return;
+      await api(`courses/${enc(course.id)}/hide`, 'POST');
+      notify(`已从你的列表移除「${course.name}」`);
+      await refreshLibrary();
+    }, 'danger'));
+  } else {
     actions.append(button('重命名 / 分类', () => editCourse(course)),
       button('删除', async () => {
         if (!confirm(`将「${course.name}」移入回收站？可在回收站恢复。`)) return;
@@ -605,7 +621,7 @@ function courseCard(course) {
   return el('div', 'cell stack', link, actions);
 }
 
-let coursesActive = [], coursesDeleted = [], showTrash = false;
+let coursesActive = [], coursesDeleted = [], coursesHidden = [], showTrash = false;
 
 function categoryOptions() {
   const names = [...new Set([...coursesActive, ...coursesDeleted].map(c => c.category).filter(Boolean))].sort();
@@ -624,18 +640,21 @@ function drawLibrary() {
   $('#trash-toggle').classList.toggle('done', showTrash);
   $('#course-search').hidden = showTrash;
   $('#course-category').hidden = showTrash;
-  const source = showTrash ? coursesDeleted : coursesActive;
+  const source = showTrash
+    ? [...coursesDeleted, ...coursesHidden.map(c => ({...c, hidden: true}))]
+    : coursesActive;
   const matches = source.filter(c => (!category || c.category === category) &&
     `${c.name} ${c.category || ''}`.toLowerCase().includes(search));
   $('#total').textContent = `${matches.length} 门`;
   $('#courses').replaceChildren(...matches.map(courseCard));
   if (!matches.length) $('#courses').append(panel(showTrash
-    ? '回收站是空的。删除的课程会先放到这里，可随时恢复。'
+    ? '这里是你删除的课程和移除的公共课程，可以随时恢复。'
     : '还没有课程。新建一门课程，就可以开始导入资料了。'));
 }
 
 async function refreshLibrary() {
-  [coursesActive, coursesDeleted] = await Promise.all([api('courses'), api('courses?deleted=true')]);
+  [coursesActive, coursesDeleted, coursesHidden] = await Promise.all([
+    api('courses'), api('courses?deleted=true'), api('courses?hidden=true')]);
   categoryOptions();
   drawLibrary();
 }
@@ -650,7 +669,7 @@ async function library(courses) {
     drawLibrary();
   };
   coursesActive = courses;
-  coursesDeleted = await api('courses?deleted=true');
+  [coursesDeleted, coursesHidden] = await Promise.all([api('courses?deleted=true'), api('courses?hidden=true')]);
   categoryOptions();
   drawLibrary();
   maybeGuide();
