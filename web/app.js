@@ -445,7 +445,7 @@ function evaluation() {
   return stack(heading('评测'), panel(heading('问答评测'), hint('评测会逐题调用问答服务，使用在线模型可能产生费用。'), evaluate, report), experiment);
 }
 
-const pages = new Map([['#path', learning], ['#points', pointsPage], ['#graph', graphPage], ['#docs', docsPage], ['#eval', evaluation]]);
+const pages = new Map([['#path', learning], ['#points', pointsPage], ['#graph', graphPage], ['#docs', docsPage]]);
 function route() {
   dialog.close();
   const page = pages.get(location.hash);
@@ -693,7 +693,6 @@ async function start() {
   }
   document.title = `知轨 · ${course.name}`;
   $('#course-name').textContent = course.name;
-  if (!isSample) $('nav a[href="#eval"]').textContent = '对照实验';
   $('#nav').hidden = false;
   window.addEventListener('hashchange', route);
   route();
