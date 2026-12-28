@@ -1,8 +1,8 @@
 'use strict';
 
 const homeCamera = () => ({yaw:0, pitch:0, zoom:1, x:0, y:0});
-const orbitState = {global:false, book:'', filter:'all', user:'default', cameras:[homeCamera(),homeCamera()]};
-const masteryUrl = () => 'mastery?' + params({user_id:orbitState.user});
+const orbitState = {global:false, book:'', filter:'all', cameras:[homeCamera(),homeCamera()]};
+const masteryUrl = () => 'mastery?' + params({user_id:me.id});
 const graphSnapshot = () => Promise.all([allPoints(),api('graph'),api('dependencies'),api(masteryUrl())]);
 
 function dependencyView(points, graph, edges, mastery, edgeRow) {
@@ -24,7 +24,6 @@ function dependencyView(points, graph, edges, mastery, edgeRow) {
   for (const level of [...new Set(edges.map(e=>e.strength))].sort()) filter.add(new Option(`强度 ${level}`,String(level)));
   if (![...filter.options].some(o=>o.value===state.filter)) state.filter='all';
   filter.value = state.filter;
-  const user = field(state.user,{required:true});
   const info = el('div','stack orbit-info'), status = hint(''), count = hint(''), related = stack();
   const list = fold('全部依赖',...edges.map(edgeRow));
   const canvas = el('canvas');
@@ -33,7 +32,7 @@ function dependencyView(points, graph, edges, mastery, edgeRow) {
   const host = el('dependency-orbit','orbit',canvas);
   const scene = orbitScene(canvas,select);
   const modes = el('div','orbit-modes',local,global);
-  const tools = el('div','row orbit-tools',label('中心知识点',focus),scope,label('依赖筛选',filter),label('学习者',user));
+  const tools = el('div','row orbit-tools',label('中心知识点',focus),scope,label('依赖筛选',filter));
   const legend = el('div','row orbit-legend',...['已点亮','未点亮','前置','后续'].map(t => el('span','',t)),count);
   const reset = () => {state.cameras[+state.global] = homeCamera(); scene.request();};
   const root = panel(row(heading('依赖图'),modes,button('重置视角',reset,'end')),tools,legend,host,
@@ -73,19 +72,8 @@ function dependencyView(points, graph, edges, mastery, edgeRow) {
   };
   filter.onchange = () => { state.filter = filter.value; draw(); };
   let version = 0;
-  user.onchange = async () => {
-    const name = user.value.trim() || 'default';
-    const token = ++version;
-    try {
-      const next = await api('mastery?' + params({user_id:name}));
-      if (token !== version || !host.isConnected) return;
-      state.user = user.value = name;
-      mastery = next;
-      draw();
-    } catch (err) { user.value = state.user; notify(err.message); }
-  };
   async function toggle(id) {
-    const data = {user_id:state.user,kp_id:id};
+    const data = {user_id:me.id,kp_id:id};
     const token = ++version;
     if (known(id)) await api('mastery?' + params(data),'DELETE');
     else await api('mastery','POST',data);

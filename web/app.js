@@ -88,7 +88,7 @@ const allPoints = () => api('knowledge-points?limit=10000');
 function picker(points, selected, prompt) {
   const select = el('select');
   if (prompt) select.add(new Option(prompt, ''));
-  for (const p of points) select.add(new Option(`${p.name} · ${p.id}`, p.id));
+  for (const p of points) select.add(new Option(p.name, p.id));
   if (points.some(p => p.id === selected)) select.value = selected;
   select.required = true;
   return select;
@@ -221,18 +221,17 @@ async function learning() {
   const points = await allPoints();
   if (!points.length) return panel('请先添加知识点。');
   const select = picker(points, target);
-  const user = field('default', {required:true});
+  const userId = me.id, learner = me.is_guest ? '游客' : me.username;
   const output = stack();
   function generate() {
-    const kp = select.value, userId = user.value.trim();
-    if (!userId) throw new Error('请输入学习者编号');
+    const kp = select.value;
     target = kp;
     return load(output, async () => {
       const result = await api('learning-path?' + params({kp, user:userId}));
       if (result.error) throw new Error(result.error);
       const progress = Object.assign(el('progress'), {max:result.total || 1, value:result.mastered});
       progress.setAttribute('aria-label', '掌握进度');
-      const steps = panel(heading(`${userId} · 已掌握 ${result.mastered}/${result.total}`), progress,
+      const steps = panel(heading(`${learner} · 已掌握 ${result.mastered}/${result.total}`), progress,
         result.next ? `下一步：${result.next.name}` : '已完成学习路径');
       for (const p of result.path) {
         steps.append(row(`${p.step}.`, pointButton(p), hint(`${p.chapter} · 难度 ${p.difficulty}${p.is_target ? ' · 目标' : ''}`),
@@ -240,20 +239,20 @@ async function learning() {
             const data = {user_id:userId, kp_id:p.id};
             if (p.mastered) await api('mastery?' + params(data), 'DELETE');
             else await api('mastery', 'POST', data);
-            if (user.value.trim() === userId && select.value === kp) await generate();
+            if (select.value === kp) await generate();
           }, p.mastered ? 'done end' : 'end')));
       }
-      steps.append(button('清空该学习者的全部掌握记录', async () => {
-        if (!confirm(`清空 ${userId} 在所有路径上的掌握记录？`)) return;
+      steps.append(button('清空我的全部掌握记录', async () => {
+        if (!confirm(`清空 ${learner} 在当前课程里的全部掌握记录？`)) return;
         await api('mastery?' + params({user_id:userId}), 'DELETE');
         await generate();
       }, 'danger'));
       return steps;
     });
   }
-  user.oninput = select.onchange = () => output.replaceChildren();
+  select.onchange = () => output.replaceChildren();
   generate();
-  return stack(heading('学习路径'), panel(form('生成路径', generate, label('目标知识点', select), label('学习者编号', user))), output);
+  return stack(heading('学习路径'), panel(form('生成路径', generate, label('目标知识点', select))), output);
 }
 
 // 知识点与段落标注
