@@ -167,6 +167,8 @@ class Settings:
     seed_dir: Path = BASE_DIR / "data" / "seed"
     web_dir: Path = BASE_DIR / "web"
     db_path: Path = BASE_DIR / "data" / "app.db"
+    # 每个注册用户的云空间额度（字节）：按上传的原始文件累计大小计，游客为 0。
+    quota_bytes: int = 100 * 1024 * 1024
     llm: LLMSettings = field(default_factory=LLMSettings)
     embedding: EmbeddingSettings = field(default_factory=EmbeddingSettings)
     retrieval: RetrievalSettings = field(default_factory=RetrievalSettings)
@@ -196,6 +198,7 @@ def load_settings(config_path: Optional[Path] = None, reload: bool = False) -> S
     )
     db_file = BASE_DIR / str(_dig(raw, "paths", "db_file", default="data/app.db"))
     web_dir = _resolve_dir(BASE_DIR / "web", "web")
+    quota_mb = _as_int(_env("QUOTA_MB", _dig(raw, "storage", "quota_mb", default=100)), 100)
 
     llm = LLMSettings(
         provider=str(_env("LLM_PROVIDER", _dig(raw, "llm", "provider", default="auto"))),
@@ -245,6 +248,7 @@ def load_settings(config_path: Optional[Path] = None, reload: bool = False) -> S
         seed_dir=seed_dir,
         web_dir=web_dir,
         db_path=db_file,
+        quota_bytes=quota_mb * 1024 * 1024,
         llm=llm,
         embedding=embedding,
         retrieval=retrieval,

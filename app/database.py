@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS documents (
     status      TEXT DEFAULT 'ready',
     page_count  INTEGER DEFAULT 0,
     char_count  INTEGER DEFAULT 0,
+    size_bytes  INTEGER DEFAULT 0,
     source_path TEXT,
     error       TEXT,
     created_at  TEXT
@@ -233,6 +234,10 @@ def get_conn(path: Optional[Path] = None) -> Iterator[sqlite3.Connection]:
 def init_db(path: Optional[Path] = None) -> None:
     with get_conn(path) as conn:
         conn.executescript(SCHEMA)
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(documents)")}
+        if "size_bytes" not in columns:
+            # 旧库补列：记录上传文件的原始大小，用于云空间配额统计。
+            conn.execute("ALTER TABLE documents ADD COLUMN size_bytes INTEGER DEFAULT 0")
 
 
 def query_all(sql: str, params: Sequence[Any] = ()) -> List[sqlite3.Row]:

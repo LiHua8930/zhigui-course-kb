@@ -5,15 +5,18 @@ import shutil
 import sqlite3
 from pathlib import Path
 from typing import List, Optional
+from uuid import uuid4
 
 from fastapi import APIRouter, Body, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 
 from .. import auth
 from .. import database as db
+from .. import storage
 from ..config import get_settings
 from ..evaluation import compare_experiment, evaluate
 from ..ingest import (
+    SUPPORTED_SUFFIX,
     delete_document,
     get_document,
     get_paragraph,
@@ -130,7 +133,6 @@ def courses(
 
 @router.post('/courses', status_code=201)
 def create_course(payload: CourseIn):
-    from uuid import uuid4
     name = payload.name.strip()
     if not name:
         raise HTTPException(422, '请输入课程名称')
@@ -308,13 +310,49 @@ def paragraph_detail(paragraph_id: str) -> dict:
     return para
 
 
+@router.get("/storage")
+def storage_usage() -> dict:
+    """当前账号的云空间用量。游客没有额度，也就不能上传资料。"""
+    user = auth.get_user(db.current_user_id())
+    if not user or user["is_guest"]:
+        return {"used": 0, "quota": 0, "remaining": 0, "can_upload": False}
+    return {**storage.summary(user["id"]), "can_upload": True}
+
+
 @router.post("/documents/upload")
 async def upload_document(file: UploadFile = File(...)) -> dict:
-    upload_dir = db.course_dir(db.current_course_id()) / 'uploads'
-    upload_dir.mkdir(parents=True, exist_ok=True)
-    target = upload_dir / Path(file.filename or "upload.bin").name
-    target.write_bytes(await file.read())
-    result = import_document(target)
+    """上传资料：只解析入库，原件不入库（解析完立即删除，节省云空间）。"""
+    user = auth.get_user(db.current_user_id())
+    if not user or user["is_guest"]:
+        raise HTTPException(
+            403,
+            f"游客不能上传资料，请先注册账号，注册后可获得 {storage.human_size(storage.quota_bytes())} 云空间",
+        )
+
+    name = Path(file.filename or "upload.bin").name
+    suffix = Path(name).suffix.lower()
+    if suffix not in SUPPORTED_SUFFIX:
+        raise HTTPException(422, f"不支持的文件类型 {suffix or name}")
+
+    payload = await file.read()
+    quota = storage.quota_bytes()
+    used = storage.used_bytes(user["id"])
+    if used + len(payload) > quota:
+        raise HTTPException(
+            413,
+            f"云空间不足：已用 {storage.human_size(used)} / 共 {storage.human_size(quota)}，"
+            f"本次需要 {storage.human_size(len(payload))}，请先删除部分资料再上传",
+        )
+
+    # 先落到临时目录解析；入库完成后立即删除原件，只保留解析出的文本与知识点。
+    tmp_dir = get_settings().data_dir / "tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp = tmp_dir / f"{uuid4().hex}{suffix}"
+    tmp.write_bytes(payload)
+    try:
+        result = import_document(tmp, name=Path(name).stem, source_path=name)
+    finally:
+        tmp.unlink(missing_ok=True)
     invalidate_retrieval()
     return result
 

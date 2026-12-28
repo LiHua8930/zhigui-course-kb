@@ -5,6 +5,8 @@ const dialog = $('dialog');
 const enc = encodeURIComponent;
 const params = values => new URLSearchParams(values).toString();
 const percent = n => n == null ? '—' : `${(n * 100).toFixed(1)}%`;
+const mb = n => n == null ? '—' : n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB`
+  : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`;
 
 const courseId = new URLSearchParams(location.search).get('course');
 const isSample = courseId === 'physics';
@@ -74,6 +76,12 @@ const label = (text, input) => el('label', '', text, input);
 const field = (value = '', attrs = {}) => Object.assign(el('input'), attrs, {value});
 const number = (value, min, max) => field(value, {type:'number', required:true, min, max});
 const fold = (title, ...items) => el('details', '', el('summary', '', title), stack(...items));
+// 云空间占有率进度条；宽度是按比例算出来的，只能内联设置。
+const meter = (used, quota) => {
+  const fill = el('span');
+  fill.style.width = `${quota > 0 ? Math.min(used / quota, 1) * 100 : 0}%`;
+  return el('div', 'meter', fill);
+};
 const pointButton = p => button(p.name, () => showPoint(p.id), 'chip');
 const allPoints = () => api('knowledge-points?limit=10000');
 
@@ -370,7 +378,7 @@ async function showPage(docId, pageNo, highlight) {
   selected?.scrollIntoView({block:'center'});
 }
 async function docsPage() {
-  const [docs, pending] = await Promise.all([api('documents'), api('pending')]);
+  const [docs, pending, space] = await Promise.all([api('documents'), api('pending'), api('storage')]);
   const file = field('', {type:'file', required:true, accept:'.pdf,.pptx,.txt,.md,.markdown'});
   const upload = form('上传资料', async () => {
     const selected = file.files[0];
@@ -384,8 +392,12 @@ async function docsPage() {
     notify(result.status === 'ready' ? `已导入 ${result.paragraphs} 段${extra}` : result.error || '导入失败');
     if (upload.isConnected) route();
   }, label('PDF、PPTX、TXT 或 Markdown', file));
-  return stack(heading('资料与标注'), panel(upload, hint('打开资料页后可为段落标注知识点。')),
-    ...docs.map(d => {
+  const quota = panel(
+    row(heading('云空间'),
+      hint(space.can_upload ? `${mb(space.used)} / ${mb(space.quota)} · 剩余 ${mb(space.remaining)}` : '游客没有云空间额度')),
+    space.can_upload ? meter(space.used, space.quota) : null,
+    space.can_upload ? upload : hint('上传资料需要注册账号。上传后只保留解析出的文本与知识点，原始文件不会留在服务器上。'));
+  return stack(heading('资料与标注'), quota, ...docs.map(d => {
       const page = number(1, 1, 2147483647);
       return panel(row(heading(d.name), hint(`${d.doc_type} · ${d.page_count} 页 · ${d.char_count} 字`),
         button('删除资料', async () => {
@@ -513,6 +525,9 @@ function guide() {
       hint('提示：配置了大模型 Key 时抽取更准；已上传的旧资料需要重新上传，才会生成知识点与依赖图。')),
     panel(heading('课程管理'),
       hint('在「我的课程」可以搜索课程、按分类筛选、重命名或改分类；删除的课程会先进入回收站，可随时恢复或彻底删除。')),
+    panel(heading('云空间'),
+      hint('注册后有 100 MB 云空间，「资料与标注」页能看到实时用量；游客不能上传资料。'),
+      hint('上传后只保留解析出的文本与知识点，原始文件不会留在服务器上，因此同样的额度可以装下更多资料。')),
     row(button('开始使用', () => dialog.close(), 'primary end'))));
 }
 $('#guide').onclick = () => guide();

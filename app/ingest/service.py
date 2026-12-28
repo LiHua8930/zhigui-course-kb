@@ -48,16 +48,26 @@ def import_document(
     path: Path,
     name: Optional[str] = None,
     version: str = "v1",
+    source_path: Optional[str] = None,
 ) -> Dict:
-    """导入单个资料文件，返回导入结果摘要。"""
+    """导入单个资料文件，返回导入结果摘要。
+
+    ``source_path`` 用于记录来源：上传的资料解析完即丢弃原件，此时传入原始文件名即可，
+    不传则记录实际文件路径。
+    """
     path = Path(path)
+    source = str(path) if source_path is None else source_path
+    try:
+        size_bytes = path.stat().st_size
+    except OSError:
+        size_bytes = 0
     if path.suffix.lower() not in SUPPORTED_SUFFIX:
-        _record_pending("unsupported", str(path), f"不支持的类型 {path.suffix}")
+        _record_pending("unsupported", source, f"不支持的类型 {path.suffix}")
         return {"status": "unsupported", "name": path.name, "error": f"不支持的类型 {path.suffix}"}
 
     parsed: ParsedDocument = parse_file(path)
     if parsed.status != "ready":
-        _record_pending("parse_failed", str(path), parsed.error or "parse failed")
+        _record_pending("parse_failed", source, parsed.error or "parse failed")
         return {"status": "failed", "name": parsed.name, "error": parsed.error}
 
     display_name = name or parsed.name
@@ -69,9 +79,10 @@ def import_document(
 
     with db.get_conn() as conn:
         conn.execute(
-            "INSERT INTO documents(id, name, doc_type, version, status, page_count, char_count, source_path, created_at)"
-            " VALUES(?,?,?,?,?,?,?,?,?)",
-            (doc_id, display_name, parsed.doc_type, version, "ready", len(parsed.pages), total_chars, str(path), now),
+            "INSERT INTO documents(id, name, doc_type, version, status, page_count, char_count,"
+            " size_bytes, source_path, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (doc_id, display_name, parsed.doc_type, version, "ready", len(parsed.pages),
+             total_chars, size_bytes, source, now),
         )
         conn.executemany(
             "INSERT INTO pages(doc_id, page_no, text) VALUES(?,?,?)",
