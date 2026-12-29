@@ -356,22 +356,24 @@ def paragraph_detail(paragraph_id: str) -> dict:
 
 @router.get("/storage")
 def storage_usage() -> dict:
-    """当前账号的云空间用量。游客没有额度，也就不能上传资料。"""
+    """当前账号的本地/云空间用量（仅展示，不限制上传）。游客不能上传资料。"""
     user = auth.get_user(db.current_user_id())
     if not user or user["is_guest"]:
-        return {"used": 0, "quota": 0, "remaining": 0, "can_upload": False}
+        return {"used": 0, "local": 0, "quota": 0, "remaining": 0,
+                "enforced": False, "can_upload": False}
     return {**storage.summary(user["id"]), "can_upload": True}
 
 
 @router.post("/documents/upload")
 async def upload_document(file: UploadFile = File(...)) -> dict:
-    """上传资料：只解析入库，原件不入库（解析完立即删除，节省云空间）。"""
+    """上传资料：只解析入库，原件不入库（解析完立即删除，本地只留文本与向量）。
+
+    不做云空间额度拦截：资料优先保存在服务端本地，额度数字仅用于展示，
+    注册用户即使累计导入超过参考额度也可以继续导入。
+    """
     user = auth.get_user(db.current_user_id())
     if not user or user["is_guest"]:
-        raise HTTPException(
-            403,
-            f"游客不能上传资料，请先注册账号，注册后可获得 {storage.human_size(storage.quota_bytes())} 云空间",
-        )
+        raise HTTPException(403, "游客不能上传资料，请先注册账号（注册免费，资料随账号保存）")
 
     name = Path(file.filename or "upload.bin").name
     suffix = Path(name).suffix.lower()
@@ -379,14 +381,6 @@ async def upload_document(file: UploadFile = File(...)) -> dict:
         raise HTTPException(422, f"不支持的文件类型 {suffix or name}")
 
     payload = await file.read()
-    quota = storage.quota_bytes()
-    used = storage.used_bytes(user["id"])
-    if used + len(payload) > quota:
-        raise HTTPException(
-            413,
-            f"云空间不足：已用 {storage.human_size(used)} / 共 {storage.human_size(quota)}，"
-            f"本次需要 {storage.human_size(len(payload))}，请先删除部分资料再上传",
-        )
 
     # 先落到临时目录解析；入库完成后立即删除原件，只保留解析出的文本与知识点。
     tmp_dir = get_settings().data_dir / "tmp"

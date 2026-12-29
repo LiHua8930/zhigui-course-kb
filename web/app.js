@@ -85,12 +85,6 @@ const field = (value = '', attrs = {}) => {
 };
 const number = (value, min, max) => field(value, {type:'number', required:true, min, max});
 const fold = (title, ...items) => el('details', '', el('summary', '', title), stack(...items));
-// 云空间占有率进度条；宽度是按比例算出来的，只能内联设置。
-const meter = (used, quota) => {
-  const fill = el('span');
-  fill.style.width = `${quota > 0 ? Math.min(used / quota, 1) * 100 : 0}%`;
-  return el('div', 'meter', fill);
-};
 const pointButton = p => button(p.name, () => showPoint(p.id), 'chip');
 const allPoints = () => api('knowledge-points?limit=10000');
 
@@ -401,10 +395,14 @@ async function docsPage() {
     if (upload.isConnected) route();
   }, label('PDF、PPTX、TXT 或 Markdown', file));
   const quota = panel(
-    row(heading('云空间'),
-      hint(space.can_upload ? `${mb(space.used)} / ${mb(space.quota)} · 剩余 ${mb(space.remaining)}` : '游客没有云空间额度')),
-    space.can_upload ? meter(space.used, space.quota) : null,
-    space.can_upload ? upload : hint('上传资料需要注册账号。上传后只保留解析出的文本与知识点，原始文件不会留在服务器上。'));
+    row(heading('本地存储'),
+      hint(space.can_upload
+        ? `本地占用 ${mb(space.local)} · 累计导入原件 ${mb(space.used)}（原件导入后即删）`
+        : '游客不能上传资料')),
+    space.can_upload
+      ? hint('资料优先保存在服务端本地，只保留解析出的文本与知识点，原始文件导入后立即删除；导入不设云空间额度限制，额度数字仅作参考。')
+      : hint('上传资料需要注册账号。上传后只保留解析出的文本与知识点，原始文件不会留在服务器上。'),
+    space.can_upload ? upload : null);
   return stack(heading('资料与标注'), quota, ...docs.map(d => {
       const page = number(1, 1, 2147483647);
       return panel(row(heading(d.name), hint(`${d.doc_type} · ${d.page_count} 页 · ${d.char_count} 字`),
@@ -535,9 +533,9 @@ function guide() {
       hint('在「我的课程」可以搜索课程、按分类筛选、重命名或改分类；删除的课程会先进回收站，可随时恢复或彻底删除。')),
     panel(heading('不想要的课程'),
       hint('自己创建的课程可以「删除」进回收站；公共课程删不掉（会影响所有人），但可以「移除」——只是从你的列表里消失，随时能在回收站里恢复显示。')),
-    panel(heading('云空间'),
-      hint('注册后有 100 MB 云空间，「资料与标注」页能看到实时用量；游客不能上传资料。'),
-      hint('上传后只保留解析出的文本与知识点，原始文件不会留在服务器上，因此同样的额度可以装下更多资料。')),
+    panel(heading('本地存储'),
+      hint('注册后即可上传资料，资料优先保存在服务端本地，「资料与标注」页能看到本地占用；导入不设额度限制。'),
+      hint('上传后只保留解析出的文本与知识点，原始文件不会留在服务器上；游客不能上传资料。')),
     row(button('开始使用', () => dialog.close(), 'primary end'))));
 }
 $('#guide').onclick = () => guide();
