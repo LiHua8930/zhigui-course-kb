@@ -275,7 +275,16 @@ const heading = text => el('h2', '', text);
 const hint = text => el('small', '', text);
 const prose = text => el('div', 'prose', text);
 const label = (text, input) => el('label', '', text, input);
-const field = (value = '', attrs = {}) => Object.assign(el('input'), attrs, {value});
+const field = (value = '', attrs = {}) => {
+  const input = el('input');
+  // input.list 是只读 IDL 属性，Object.assign 直接赋值会抛 TypeError，必须走 setAttribute。
+  if ('list' in attrs) input.setAttribute('list', attrs.list);
+  for (const [key, val] of Object.entries(attrs)) {
+    if (key !== 'list') input[key] = val;
+  }
+  input.value = value;
+  return input;
+};
 const number = (value, min, max) => field(value, {type:'number', required:true, min, max});
 const fold = (title, ...items) => el('details', '', el('summary', '', title), stack(...items));
 const pointButton = p => button(p.name, () => showPoint(p.id), 'chip');
