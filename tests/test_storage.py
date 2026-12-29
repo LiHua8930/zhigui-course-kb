@@ -21,16 +21,18 @@ def test_storage_not_enforced(tmp_path, monkeypatch):
         course = client.post('/api/courses', json={'name': '语文'}, headers=auth).json()['id']
         headers = {'X-Course-Id': course, **auth}
 
-        # 游客没有上传权限
+        # 游客可在服务器本地试用（上传），但不能使用云盘
         guest = client.post('/api/auth/guest').json()
         guest_auth = {'Authorization': 'Bearer ' + guest['token']}
         guest_course = client.post('/api/courses', json={'name': '游客课程'}, headers=guest_auth).json()['id']
         guest_headers = {'X-Course-Id': guest_course, **guest_auth}
         guest_space = client.get('/api/storage', headers=guest_headers).json()
-        assert guest_space['can_upload'] is False
+        assert guest_space['can_upload'] is True
+        assert guest_space['can_cloud'] is False
         assert guest_space['enforced'] is False
-        assert client.post('/api/documents/upload', headers=guest_headers,
-                           files={'file': ('a.txt', b'abc')}).status_code == 403
+        guest_up = client.post('/api/documents/upload', headers=guest_headers,
+                               files={'file': ('guest.txt', b'guest local trial')})
+        assert guest_up.is_success, guest_up.text
 
         # 注册用户上传成功，按原始文件大小累计，且服务器不保留原件
         payload = b'hello world'
@@ -38,6 +40,7 @@ def test_storage_not_enforced(tmp_path, monkeypatch):
         assert upload.is_success, upload.text
         space = client.get('/api/storage', headers=headers).json()
         assert space['can_upload'] is True
+        assert space['can_cloud'] is True
         assert space['enforced'] is False
         assert space['used'] == len(payload)
         assert space['quota'] == 30

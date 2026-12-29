@@ -397,7 +397,7 @@ async function downloadCloudFile(file) {
 
 async function docsPage() {
   const [docs, pending, space] = await Promise.all([api('documents'), api('pending'), api('storage')]);
-  const cloud = space.can_upload ? await api('cloud/files') : {files: [], used: 0};
+  const cloud = space.can_cloud ? await api('cloud/files') : {files: [], used: 0};
   const file = field('', {type:'file', required:true, accept:'.pdf,.pptx,.txt,.md,.markdown'});
   const upload = form('上传资料', async () => {
     const selected = file.files[0];
@@ -411,16 +411,15 @@ async function docsPage() {
     notify(result.status === 'ready' ? `已导入 ${result.paragraphs} 段${extra}` : result.error || '导入失败');
     if (upload.isConnected) route();
   }, label('PDF、PPTX、TXT 或 Markdown', file));
+  const guest = !!(me && me.is_guest);
   const quota = panel(
     row(heading('本地存储'),
-      hint(space.can_upload
-        ? `本地占用 ${mb(space.local)} · 累计导入原件 ${mb(space.used)}（原件导入后即删）`
-        : '游客不能上传资料')),
-    space.can_upload
-      ? hint('资料优先保存在服务端本地，只保留解析出的文本与知识点，原始文件导入后立即删除；导入不设云空间额度限制，额度数字仅作参考。')
-      : hint('上传资料需要注册账号。上传后只保留解析出的文本与知识点，原始文件不会留在服务器上。'),
-    space.can_upload ? upload : null);
-  const cloudPanel = space.can_upload ? panel(
+      hint(`本地占用 ${mb(space.local)} · 累计导入原件 ${mb(space.used)}（原件导入后即删）`)),
+    guest
+      ? hint('游客可直接在服务器本地试用：上传、问答与学习路径都能体验；数据随本次游客账号保留，注册登录后自动转为你的账号并继续保留。云盘备份需注册账号。')
+      : hint('资料优先保存在服务端本地，只保留解析出的文本与知识点，原始文件导入后立即删除；导入不设云空间额度限制，额度数字仅作参考。'),
+    upload);
+  const cloudPanel = space.can_cloud ? panel(
     row(heading('我的云盘（服务器）'),
       hint(`${cloud.files.length} 个备份 · 共 ${mb(cloud.used)}`)),
     hint('手动把当前课程打包备份到服务器云盘：含教材原文、知识点、依赖关系与完整课程库（zip），可随时下载或删除。'),
@@ -572,8 +571,8 @@ function guide() {
     panel(heading('不想要的课程'),
       hint('自己创建的课程可以「删除」进回收站；公共课程删不掉（会影响所有人），但可以「移除」——只是从你的列表里消失，随时能在回收站里恢复显示。')),
     panel(heading('本地存储与云盘备份'),
-      hint('注册后即可上传资料，资料优先保存在服务端本地，导入不设额度限制；游客不能上传资料。'),
-      hint('「资料与标注」页可把整门课程手动同步到服务器云盘，打包下载 zip 备份（含教材原文、知识点与完整课程库）。')),
+      hint('游客也可以直接在服务器本地试用：建课、上传资料、问答与学习路径均可体验；注册后数据保留并可使用云盘备份。'),
+      hint('「资料与标注」页可把整门课程手动同步到服务器云盘，打包下载 zip 备份（含教材原文、知识点与完整课程库），云盘为注册用户功能。')),
     row(button('开始使用', () => dialog.close(), 'primary end'))));
 }
 $('#guide').onclick = () => guide();

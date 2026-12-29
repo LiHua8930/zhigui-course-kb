@@ -358,12 +358,20 @@ def paragraph_detail(paragraph_id: str) -> dict:
 
 @router.get("/storage")
 def storage_usage() -> dict:
-    """当前账号的本地/云空间用量（仅展示，不限制上传）。游客不能上传资料。"""
+    """当前账号的本地/云空间用量（仅展示，不限制上传）。
+
+    游客可在服务器本地试用（建课/上传/问答），但不能使用云盘备份；
+    注册用户两者皆可用。
+    """
     user = auth.get_user(db.current_user_id())
-    if not user or user["is_guest"]:
+    if not user:
         return {"used": 0, "local": 0, "quota": 0, "remaining": 0,
-                "enforced": False, "can_upload": False}
-    return {**storage.summary(user["id"]), "can_upload": True}
+                "enforced": False, "can_upload": False, "can_cloud": False}
+    return {
+        **storage.summary(user["id"]),
+        "can_upload": True,
+        "can_cloud": not user["is_guest"],
+    }
 
 
 @router.post("/documents/upload")
@@ -371,12 +379,9 @@ async def upload_document(file: UploadFile = File(...)) -> dict:
     """上传资料：只解析入库，原件不入库（解析完立即删除，本地只留文本与向量）。
 
     不做云空间额度拦截：资料优先保存在服务端本地，额度数字仅用于展示，
-    注册用户即使累计导入超过参考额度也可以继续导入。
+    注册用户与游客都可以导入试用（游客数据随游客账号保存，注册后保留）。
+    游客仅不能使用云盘备份。
     """
-    user = auth.get_user(db.current_user_id())
-    if not user or user["is_guest"]:
-        raise HTTPException(403, "游客不能上传资料，请先注册账号（注册免费，资料随账号保存）")
-
     name = Path(file.filename or "upload.bin").name
     suffix = Path(name).suffix.lower()
     if suffix not in SUPPORTED_SUFFIX:
