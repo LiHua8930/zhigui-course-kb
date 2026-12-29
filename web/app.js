@@ -85,6 +85,13 @@ const field = (value = '', attrs = {}) => {
 };
 const number = (value, min, max) => field(value, {type:'number', required:true, min, max});
 const fold = (title, ...items) => el('details', '', el('summary', '', title), stack(...items));
+// 用量进度条；宽度按比例内联设置，达到参考额度时填充变红（仅提示，不拦截）。
+const meter = (used, quota) => {
+  const fill = el('span');
+  fill.style.width = `${quota > 0 ? Math.min(used / quota, 1) * 100 : 0}%`;
+  if (quota > 0 && used >= quota) fill.className = 'over';
+  return el('div', 'meter', fill);
+};
 const pointButton = p => button(p.name, () => showPoint(p.id), 'chip');
 const allPoints = () => api('knowledge-points?limit=10000');
 
@@ -397,7 +404,9 @@ async function downloadCloudFile(file) {
 
 async function docsPage() {
   const [docs, pending, space] = await Promise.all([api('documents'), api('pending'), api('storage')]);
-  const cloud = space.can_cloud ? await api('cloud/files') : {files: [], used: 0};
+  const cloud = space.can_cloud
+    ? await api('cloud/files')
+    : {files: [], used: 0, quota: 0, remaining: 0};
   const file = field('', {type:'file', required:true, accept:'.pdf,.pptx,.txt,.md,.markdown'});
   const upload = form('上传资料', async () => {
     const selected = file.files[0];
@@ -419,10 +428,14 @@ async function docsPage() {
       ? hint('游客可直接在服务器本地试用：上传、问答与学习路径都能体验；数据随本次游客账号保留，注册登录后自动转为你的账号并继续保留。云盘备份需注册账号。')
       : hint('资料优先保存在服务端本地，只保留解析出的文本与知识点，原始文件导入后立即删除；导入不设云空间额度限制，额度数字仅作参考。'),
     upload);
+  const cloudOver = cloud.quota > 0 && cloud.used >= cloud.quota;
   const cloudPanel = space.can_cloud ? panel(
     row(heading('我的云盘（服务器）'),
-      hint(`${cloud.files.length} 个备份 · 共 ${mb(cloud.used)}`)),
-    hint('手动把当前课程打包备份到服务器云盘：含教材原文、知识点、依赖关系与完整课程库（zip），可随时下载或删除。'),
+      hint(`${cloud.files.length} 个备份 · 已用 ${mb(cloud.used)} / ${mb(cloud.quota)} · 剩余 ${mb(cloud.remaining)}`)),
+    meter(cloud.used, cloud.quota),
+    hint(cloudOver
+      ? '已达到参考额度，仍可继续同步；该额度仅作展示，不限制备份。可删除不需要的备份释放空间。'
+      : '手动把当前课程打包备份到服务器云盘：含教材原文、知识点、依赖关系与完整课程库（zip），可随时下载或删除。云盘额度仅作参考，不限制同步。'),
     button('同步当前课程到云空间', async () => {
       const rec = await api(`courses/${enc(courseId)}/cloud-sync`, 'POST');
       notify(`已同步：${rec.filename}（${mb(rec.size_bytes)}）`);

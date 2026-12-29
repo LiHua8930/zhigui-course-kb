@@ -37,6 +37,9 @@ def test_cloud_sync_download_delete_isolation(tmp_path, monkeypatch):
         listed = client.get('/api/cloud/files', headers=headers).json()
         assert len(listed['files']) == 1
         assert listed['used'] == record['size_bytes']
+        assert listed['quota'] > 0
+        assert listed['remaining'] == listed['quota'] - listed['used']
+        assert listed['enforced'] is False
 
         # 下载：是合法 zip，且含教材文本与完整课程库
         dl = client.get(f"/api/cloud/files/{record['id']}/download", headers=headers)

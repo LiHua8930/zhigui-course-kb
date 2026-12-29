@@ -424,10 +424,18 @@ def cloud_sync(course_id: str) -> dict:
 
 @router.get("/cloud/files")
 def cloud_files() -> dict:
-    """当前用户云盘中的备份文件与总占用。"""
+    """当前用户云盘中的备份文件、总占用与参考额度（仅展示，不拦截同步）。"""
     user = _require_registered()
     files = cloud.list_files(user["id"])
-    return {"files": files, "used": cloud.cloud_used(user["id"])}
+    used = cloud.cloud_used(user["id"])
+    quota = storage.quota_bytes()
+    return {
+        "files": files,
+        "used": used,
+        "quota": quota,
+        "remaining": max(quota - used, 0),
+        "enforced": False,
+    }
 
 
 @router.get("/cloud/files/{file_id}/download")
