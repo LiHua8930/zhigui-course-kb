@@ -8,9 +8,11 @@ from typing import List, Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, Body, File, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .. import auth
+from .. import cloud
 from .. import database as db
 from .. import storage
 from ..config import get_settings
@@ -393,6 +395,56 @@ async def upload_document(file: UploadFile = File(...)) -> dict:
         tmp.unlink(missing_ok=True)
     invalidate_retrieval()
     return result
+
+
+# --------------------------------------------------------------------------
+# 用户云盘（部署服务器本地目录）：手动备份 / 列表 / 下载 / 删除
+# --------------------------------------------------------------------------
+def _require_registered() -> dict:
+    user = auth.get_user(db.current_user_id())
+    if not user or user["is_guest"]:
+        raise HTTPException(403, "游客不能使用云盘，请先注册账号")
+    return user
+
+
+@router.post("/courses/{course_id}/cloud-sync", status_code=201)
+def cloud_sync(course_id: str) -> dict:
+    """手动把整门课程导出为 zip 备份到当前用户的服务器云盘。"""
+    user = _require_registered()
+    try:
+        return cloud.sync_course(user["id"], course_id)
+    except KeyError:
+        raise HTTPException(404, "课程不存在")
+
+
+@router.get("/cloud/files")
+def cloud_files() -> dict:
+    """当前用户云盘中的备份文件与总占用。"""
+    user = _require_registered()
+    files = cloud.list_files(user["id"])
+    return {"files": files, "used": cloud.cloud_used(user["id"])}
+
+
+@router.get("/cloud/files/{file_id}/download")
+def cloud_download(file_id: str) -> FileResponse:
+    user = _require_registered()
+    path = cloud.file_path(user["id"], file_id)
+    record = cloud.get_file(user["id"], file_id)
+    if not path or not record:
+        raise HTTPException(404, "备份文件不存在")
+    return FileResponse(
+        str(path),
+        media_type="application/zip",
+        filename=record["filename"],
+    )
+
+
+@router.delete("/cloud/files/{file_id}")
+def cloud_delete(file_id: str) -> dict:
+    user = _require_registered()
+    if not cloud.delete_file(user["id"], file_id):
+        raise HTTPException(404, "备份文件不存在")
+    return {"deleted": file_id}
 
 
 @router.get("/pending")

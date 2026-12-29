@@ -194,6 +194,21 @@ def init_courses(conn: sqlite3.Connection) -> None:
         " created_at TEXT,"
         " PRIMARY KEY (user_id, course_id))"
     )
+    # 用户在自己服务器云盘目录中手动保存的课程备份（zip）。
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS cloud_files ("
+        " id TEXT PRIMARY KEY,"
+        " user_id TEXT NOT NULL,"
+        " course_id TEXT NOT NULL,"
+        " course_name TEXT,"
+        " filename TEXT NOT NULL,"
+        " size_bytes INTEGER DEFAULT 0,"
+        " created_at TEXT)"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_cloud_user"
+        " ON cloud_files(user_id, created_at)"
+    )
 
 
 course_context = ContextVar('course_id', default='physics')

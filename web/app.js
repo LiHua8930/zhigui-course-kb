@@ -379,8 +379,25 @@ async function showPage(docId, pageNo, highlight) {
   modal(`${page.doc_name} · 第 ${page.page_no} 页`, page.paragraphs.length ? list : prose(page.text || '本页无正文'));
   selected?.scrollIntoView({block:'center'});
 }
+async function downloadCloudFile(file) {
+  const resp = await fetch(`/api/cloud/files/${enc(file.id)}/download`, {
+    headers: {Authorization: 'Bearer ' + token, 'X-Course-Id': courseId},
+  });
+  if (!resp.ok) throw new Error('下载失败，请重试');
+  const blob = await resp.blob();
+  const url = URL.createObjectURL(blob);
+  const a = el('a');
+  a.href = url;
+  a.download = file.filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function docsPage() {
   const [docs, pending, space] = await Promise.all([api('documents'), api('pending'), api('storage')]);
+  const cloud = space.can_upload ? await api('cloud/files') : {files: [], used: 0};
   const file = field('', {type:'file', required:true, accept:'.pdf,.pptx,.txt,.md,.markdown'});
   const upload = form('上传资料', async () => {
     const selected = file.files[0];
@@ -403,7 +420,28 @@ async function docsPage() {
       ? hint('资料优先保存在服务端本地，只保留解析出的文本与知识点，原始文件导入后立即删除；导入不设云空间额度限制，额度数字仅作参考。')
       : hint('上传资料需要注册账号。上传后只保留解析出的文本与知识点，原始文件不会留在服务器上。'),
     space.can_upload ? upload : null);
-  return stack(heading('资料与标注'), quota, ...docs.map(d => {
+  const cloudPanel = space.can_upload ? panel(
+    row(heading('我的云盘（服务器）'),
+      hint(`${cloud.files.length} 个备份 · 共 ${mb(cloud.used)}`)),
+    hint('手动把当前课程打包备份到服务器云盘：含教材原文、知识点、依赖关系与完整课程库（zip），可随时下载或删除。'),
+    button('同步当前课程到云空间', async () => {
+      const rec = await api(`courses/${enc(courseId)}/cloud-sync`, 'POST');
+      notify(`已同步：${rec.filename}（${mb(rec.size_bytes)}）`);
+      route();
+    }),
+    ...cloud.files.map(f => panel(
+      row(heading(f.filename),
+        hint(`${f.course_name || ''} · ${mb(f.size_bytes)} · ${(f.created_at || '').slice(0, 16).replace('T', ' ')}`),
+        row(
+          button('下载', () => downloadCloudFile(f), 'chip'),
+          button('删除', async () => {
+            if (!confirm(`删除云盘备份「${f.filename}」？`)) return;
+            await api(`cloud/files/${enc(f.id)}`, 'DELETE');
+            notify('已删除备份');
+            route();
+          }, 'danger chip')))))
+  ) : null;
+  return stack(heading('资料与标注'), quota, cloudPanel, ...docs.map(d => {
       const page = number(1, 1, 2147483647);
       return panel(row(heading(d.name), hint(`${d.doc_type} · ${d.page_count} 页 · ${d.char_count} 字`),
         button('删除资料', async () => {
@@ -533,9 +571,9 @@ function guide() {
       hint('在「我的课程」可以搜索课程、按分类筛选、重命名或改分类；删除的课程会先进回收站，可随时恢复或彻底删除。')),
     panel(heading('不想要的课程'),
       hint('自己创建的课程可以「删除」进回收站；公共课程删不掉（会影响所有人），但可以「移除」——只是从你的列表里消失，随时能在回收站里恢复显示。')),
-    panel(heading('本地存储'),
-      hint('注册后即可上传资料，资料优先保存在服务端本地，「资料与标注」页能看到本地占用；导入不设额度限制。'),
-      hint('上传后只保留解析出的文本与知识点，原始文件不会留在服务器上；游客不能上传资料。')),
+    panel(heading('本地存储与云盘备份'),
+      hint('注册后即可上传资料，资料优先保存在服务端本地，导入不设额度限制；游客不能上传资料。'),
+      hint('「资料与标注」页可把整门课程手动同步到服务器云盘，打包下载 zip 备份（含教材原文、知识点与完整课程库）。')),
     row(button('开始使用', () => dialog.close(), 'primary end'))));
 }
 $('#guide').onclick = () => guide();
